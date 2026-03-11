@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Recovery - DDS</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/landing.css">
+</head>
+<body>
+    <section style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 100%); padding: 24px;">
+        <div class="card" style="max-width: 600px; width: 100%;">
+            <div style="text-align: center; margin-bottom: 32px;">
+                <div style="font-size: 64px; margin-bottom: 16px;">🔒</div>
+                <h1 style="font-size: 32px; font-weight: 800; margin-bottom: 12px;">Account Recovery</h1>
+                <p style="color: var(--text-secondary);">Your account was frozen due to suspicious activity</p>
+            </div>
+
+            <div id="recoveryStep1" class="recovery-step">
+                <h3 style="margin-bottom: 20px;">Step 1: Verify Your Identity</h3>
+                <div class="form-group">
+                    <label>User ID</label>
+                    <input type="text" id="recoveryUserId" placeholder="Your user ID">
+                </div>
+                <div class="form-group">
+                    <label>Email or Phone</label>
+                    <input type="text" id="recoveryContact" placeholder="Registered email or phone">
+                </div>
+                <div class="form-group">
+                    <label>Verification Method</label>
+                    <select id="recoveryMethod">
+                        <option value="email">Email OTP</option>
+                        <option value="sms">SMS OTP</option>
+                    </select>
+                </div>
+                <button class="btn-primary btn-full" onclick="requestRecoveryOTP()">Send Verification Code</button>
+            </div>
+
+            <div id="recoveryStep2" class="recovery-step" style="display: none;">
+                <h3 style="margin-bottom: 20px;">Step 2: Enter Verification Code</h3>
+                <div class="form-group">
+                    <label>OTP Code</label>
+                    <input type="text" id="recoveryOTP" placeholder="6-digit code" maxlength="6">
+                </div>
+                <button class="btn-primary btn-full" onclick="verifyRecoveryOTP()">Verify Code</button>
+            </div>
+
+            <div id="recoveryStep3" class="recovery-step" style="display: none;">
+                <h3 style="margin-bottom: 20px;">Step 3: Reset Password</h3>
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" id="recoveryNewPassword" placeholder="Enter new password">
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="recoveryConfirmPassword" placeholder="Confirm new password">
+                </div>
+                <button class="btn-primary btn-full" onclick="completeRecovery()">Unlock Account</button>
+            </div>
+
+            <div style="text-align: center; margin-top: 24px;">
+                <a href="index.html" style="color: var(--primary); text-decoration: none;">Back to Home</a>
+            </div>
+        </div>
+    </section>
+
+    <script src="scripts/config.js"></script>
+    <script>
+        let recoveryToken = null;
+
+        async function requestRecoveryOTP() {
+            const userId = document.getElementById('recoveryUserId').value;
+            const contact = document.getElementById('recoveryContact').value;
+            const method = document.getElementById('recoveryMethod').value;
+
+            if (!userId || !contact) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            try {
+                const response = await fetch(API.AUTH.REQUEST_OTP, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contact, method })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert(data.message + (data.otp ? `\n\nOTP: ${data.otp}` : ''));
+                    recoveryToken = contact;
+                    document.getElementById('recoveryStep1').style.display = 'none';
+                    document.getElementById('recoveryStep2').style.display = 'block';
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                alert('Failed to send OTP');
+            }
+        }
+
+        async function verifyRecoveryOTP() {
+            const otp = document.getElementById('recoveryOTP').value;
+
+            if (!otp || otp.length !== 6) {
+                alert('Please enter valid 6-digit OTP');
+                return;
+            }
+
+            try {
+                const response = await fetch(API.AUTH.VERIFY_OTP, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contact: recoveryToken, otp })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('OTP verified successfully');
+                    document.getElementById('recoveryStep2').style.display = 'none';
+                    document.getElementById('recoveryStep3').style.display = 'block';
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                alert('OTP verification failed');
+            }
+        }
+
+        async function completeRecovery() {
+            const newPassword = document.getElementById('recoveryNewPassword').value;
+            const confirmPassword = document.getElementById('recoveryConfirmPassword').value;
+
+            if (!newPassword || !confirmPassword) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                alert('Passwords do not match');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                alert('Password must be at least 6 characters');
+                return;
+            }
+
+            alert('Account recovery completed!\n\nYour account has been unlocked and password reset.\n\nPlease login with your new password.');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

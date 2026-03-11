@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - DDS</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/admin.css">
+</head>
+<body>
+    <div class="admin-container">
+        <aside class="admin-sidebar">
+            <div class="admin-logo">
+                <div class="logo-icon">🛡️</div>
+                <h2>DDS Admin</h2>
+            </div>
+            <nav class="admin-nav">
+                <a href="#dashboard" class="admin-nav-link active" onclick="showSection('dashboard')">
+                    <span>📊</span> Dashboard
+                </a>
+                <a href="#users" class="admin-nav-link" onclick="showSection('users')">
+                    <span>👥</span> Users
+                </a>
+                <a href="#reports" class="admin-nav-link" onclick="showSection('reports')">
+                    <span>📝</span> Reports
+                </a>
+                <a href="#feedback" class="admin-nav-link" onclick="showSection('feedback')">
+                    <span>💬</span> Feedback
+                </a>
+                <a href="#attacks" class="admin-nav-link" onclick="showSection('attacks')">
+                    <span>⚠️</span> Attack Logs
+                </a>
+                <a href="#security" class="admin-nav-link" onclick="showSection('security')">
+                    <span>🚨</span> Security Events
+                </a>
+                <a href="#" class="admin-nav-link" onclick="logout()">
+                    <span>🚪</span> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <main class="admin-main">
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="admin-section active">
+                <div class="admin-header">
+                    <h1>Dashboard Overview</h1>
+                    <button class="btn-primary" onclick="refreshData()">🔄 Refresh</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card-admin">
+                        <div class="stat-icon-admin">👥</div>
+                        <div class="stat-info">
+                            <h3 id="totalUsers">0</h3>
+                            <p>Total Users</p>
+                        </div>
+                    </div>
+                    <div class="stat-card-admin">
+                        <div class="stat-icon-admin">🔐</div>
+                        <div class="stat-info">
+                            <h3 id="totalLogins">0</h3>
+                            <p>Total Logins</p>
+                        </div>
+                    </div>
+                    <div class="stat-card-admin">
+                        <div class="stat-icon-admin">⚠️</div>
+                        <div class="stat-info">
+                            <h3 id="attackAttempts">0</h3>
+                            <p>Attack Attempts</p>
+                        </div>
+                    </div>
+                    <div class="stat-card-admin">
+                        <div class="stat-icon-admin">💬</div>
+                        <div class="stat-info">
+                            <h3 id="totalFeedback">0</h3>
+                            <p>Feedback</p>
+                        </div>
+                    </div>
+                    <div class="stat-card-admin">
+                        <div class="stat-icon-admin">🚨</div>
+                        <div class="stat-info">
+                            <h3 id="securityEvents">0</h3>
+                            <p>Security Events</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h2>User Registrations (Last 7 Days)</h2>
+                    <canvas id="registrationChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Users Section -->
+            <section id="users-section" class="admin-section">
+                <div class="admin-header">
+                    <h1>User Management</h1>
+                    <div class="admin-actions">
+                        <input type="text" placeholder="Search users..." class="search-input" onkeyup="searchUsers(this.value)">
+                        <button class="btn-secondary" onclick="exportUsers()">📥 Export CSV</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Registered</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr><td colspan="7">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reports-section" class="admin-section">
+                <div class="admin-header">
+                    <h1>User Reports</h1>
+                    <button class="btn-secondary" onclick="exportReports()">📥 Export</button>
+                </div>
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User</th>
+                                <th>Title</th>
+                                <th>Message</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportsTableBody">
+                            <tr><td colspan="7">No reports yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Feedback Section -->
+            <section id="feedback-section" class="admin-section">
+                <div class="admin-header">
+                    <h1>User Feedback</h1>
+                    <button class="btn-secondary" onclick="exportFeedback()">📥 Export</button>
+                </div>
+                <div class="feedback-grid" id="feedbackGrid">
+                    <p>No feedback yet</p>
+                </div>
+            </section>
+
+            <!-- Security Events Section -->
+            <section id="security-section" class="admin-section">
+                <div class="admin-header">
+                    <h1>🚨 Security Events</h1>
+                    <div class="admin-actions">
+                        <select id="eventTypeFilter" onchange="filterSecurityEvents()">
+                            <option value="">All Events</option>
+                            <option value="EMERGENCY_LOCK">Emergency Locks</option>
+                            <option value="THREAT_DETECTED">Threats Detected</option>
+                            <option value="SIMULATED_ATTACK">Simulated Attacks</option>
+                        </select>
+                        <button class="btn-secondary" onclick="exportSecurityEvents()">📥 Export</button>
+                        <button class="btn-primary" onclick="loadSecurityEvents()">🔄 Refresh</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Event Type</th>
+                                <th>User ID</th>
+                                <th>User Name</th>
+                                <th>Details</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="securityEventsTableBody">
+                            <tr><td colspan="6">Loading security events...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Attack Logs Section -->
+            <section id="attacks-section" class="admin-section">
+                <div class="admin-header">
+                    <h1>Attack Logs</h1>
+                    <button class="btn-secondary" onclick="exportAttacks()">📥 Export</button>
+                </div>
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>User ID</th>
+                                <th>Type</th>
+                                <th>IP Address</th>
+                                <th>Device</th>
+                                <th>Severity</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attacksTableBody">
+                            <tr><td colspan="6">No attacks detected</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="scripts/config.js"></script>
+    <script src="scripts/admin.js"></script>
+</body>
+</html>

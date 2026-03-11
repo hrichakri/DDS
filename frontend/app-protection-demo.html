@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDS - App Protection Demo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0a0a0a; color: #fff; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { color: #00ff88; font-size: 2.5rem; margin-bottom: 10px; }
+        
+        .demo-section { background: #1a1a1a; border-radius: 15px; padding: 25px; margin-bottom: 20px; border: 1px solid #333; }
+        .section-title { color: #00ff88; font-size: 1.5rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        
+        .app-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .app-card { background: #2a2a2a; border-radius: 10px; padding: 20px; border: 2px solid #333; cursor: pointer; transition: all 0.3s; }
+        .app-card:hover { border-color: #00ff88; transform: translateY(-2px); }
+        .app-card.connected { border-color: #00ff88; background: #1a3a1a; }
+        
+        .app-icon { font-size: 2rem; margin-bottom: 10px; }
+        .app-name { font-size: 1.2rem; font-weight: bold; margin-bottom: 5px; }
+        .app-url { font-size: 0.9rem; color: #888; }
+        .app-status { margin-top: 10px; padding: 5px 10px; border-radius: 5px; font-size: 0.8rem; }
+        .status-connected { background: #00ff88; color: #000; }
+        .status-disconnected { background: #666; color: #fff; }
+        
+        .threat-panel { background: #3a1a1a; border: 2px solid #ff4444; border-radius: 10px; padding: 20px; margin: 20px 0; }
+        .threat-panel.hidden { display: none; }
+        .threat-title { color: #ff4444; font-size: 1.3rem; margin-bottom: 15px; }
+        .threat-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .threat-item { background: #2a1a1a; padding: 10px; border-radius: 5px; }
+        .threat-label { color: #ff4444; font-size: 0.9rem; }
+        .threat-value { font-size: 1.1rem; font-weight: bold; }
+        
+        .action-buttons { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 20px; }
+        .btn { padding: 12px 25px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+        .btn-primary { background: #00ff88; color: #000; }
+        .btn-danger { background: #ff4444; color: #fff; }
+        .btn-warning { background: #ffaa00; color: #000; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        
+        .results-panel { background: #1a2a1a; border-radius: 10px; padding: 20px; margin-top: 20px; }
+        .results-panel.hidden { display: none; }
+        .result-item { display: flex; align-items: center; gap: 15px; padding: 10px; margin: 5px 0; background: #2a3a2a; border-radius: 5px; }
+        .result-icon { font-size: 1.5rem; }
+        .result-text { flex: 1; }
+        .result-status { padding: 5px 10px; border-radius: 5px; font-size: 0.8rem; }
+        .status-success { background: #00ff88; color: #000; }
+        .status-error { background: #ff4444; color: #fff; }
+        
+        .custom-app { margin-top: 20px; padding: 20px; background: #2a2a2a; border-radius: 10px; }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; margin-bottom: 5px; color: #00ff88; }
+        .input-group input { width: 100%; padding: 10px; border: 1px solid #555; border-radius: 5px; background: #1a1a1a; color: #fff; }
+        
+        .demo-controls { text-align: center; margin: 30px 0; }
+        .demo-controls .btn { margin: 0 10px; }
+        
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+        .pulsing { animation: pulse 1s infinite; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ DDS - Real App Protection Demo</h1>
+            <p>Live Security Control & Forced Logout Demonstration</p>
+        </div>
+
+        <!-- Connect Apps Section -->
+        <div class="demo-section">
+            <div class="section-title">
+                <span>📱</span>
+                <span>Step 1: Connect Apps for Protection</span>
+            </div>
+            
+            <div class="app-grid" id="appGrid">
+                <!-- Apps will be loaded here -->
+            </div>
+            
+            <div class="custom-app">
+                <h3>🔗 Connect Custom App</h3>
+                <div class="input-group">
+                    <label>App Name:</label>
+                    <input type="text" id="customAppName" placeholder="e.g., My Banking App">
+                </div>
+                <div class="input-group">
+                    <label>App URL:</label>
+                    <input type="url" id="customAppUrl" placeholder="https://example.com">
+                </div>
+                <button class="btn btn-primary" onclick="connectCustomApp()">Connect Custom App</button>
+            </div>
+        </div>
+
+        <!-- Threat Detection Section -->
+        <div class="demo-section">
+            <div class="section-title">
+                <span>🤖</span>
+                <span>Step 2: AI Threat Detection</span>
+            </div>
+            
+            <div class="demo-controls">
+                <button class="btn btn-warning" onclick="simulateAttack()">🎭 Simulate Attack (Demo)</button>
+                <button class="btn btn-primary" onclick="checkThreats()">🔍 Check for Real Threats</button>
+            </div>
+            
+            <div class="threat-panel hidden" id="threatPanel">
+                <div class="threat-title">🚨 SECURITY ALERT - THREAT DETECTED</div>
+                <div class="threat-details" id="threatDetails">
+                    <!-- Threat details will be shown here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Protection Action Section -->
+        <div class="demo-section">
+            <div class="section-title">
+                <span>🛡️</span>
+                <span>Step 3: Forced Logout Protection</span>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-danger" onclick="executeForceLogout()">🚨 PROTECT ME - Force Logout All Apps</button>
+                <button class="btn btn-primary" onclick="showProtectedApps()">📋 Show Protected Apps</button>
+            </div>
+            
+            <div class="results-panel hidden" id="resultsPanel">
+                <h3>🛡️ Protection Results</h3>
+                <div id="resultsList">
+                    <!-- Results will be shown here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let connectedApps = [];
+        const userId = 'demo_user_' + Date.now();
+
+        // Load available apps
+        async function loadApps() {
+            try {
+                const response = await fetch('/api/app-protection/available-apps');
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayApps(data.apps);
+                }
+            } catch (error) {
+                console.error('Error loading apps:', error);
+            }
+        }
+
+        // Display apps in grid
+        function displayApps(apps) {
+            const grid = document.getElementById('appGrid');
+            grid.innerHTML = '';
+            
+            Object.entries(apps).forEach(([key, app]) => {
+                const appCard = document.createElement('div');
+                appCard.className = 'app-card';
+                appCard.innerHTML = `
+                    <div class="app-icon">${app.icon}</div>
+                    <div class="app-name">${app.name}</div>
+                    <div class="app-url">${app.url}</div>
+                    <div class="app-status status-disconnected">Not Connected</div>
+                `;
+                appCard.onclick = () => connectApp(key, app);
+                grid.appendChild(appCard);
+            });
+        }
+
+        // Connect app
+        async function connectApp(appKey, app) {
+            try {
+                const response = await fetch('/api/app-protection/connect-app', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, appKey })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    connectedApps.push(data.app);
+                    updateAppStatus(appKey, 'connected');
+                    alert(`✅ ${app.name} connected successfully!`);
+                }
+            } catch (error) {
+                console.error('Error connecting app:', error);
+                alert('❌ Failed to connect app');
+            }
+        }
+
+        // Connect custom app
+        async function connectCustomApp() {
+            const name = document.getElementById('customAppName').value;
+            const url = document.getElementById('customAppUrl').value;
+            
+            if (!name || !url) {
+                alert('Please enter both app name and URL');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/app-protection/connect-app', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, customUrl: url })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    connectedApps.push(data.app);
+                    alert(`✅ ${name} connected successfully!`);
+                    document.getElementById('customAppName').value = '';
+                    document.getElementById('customAppUrl').value = '';
+                }
+            } catch (error) {
+                console.error('Error connecting custom app:', error);
+                alert('❌ Failed to connect custom app');
+            }
+        }
+
+        // Update app status in UI
+        function updateAppStatus(appKey, status) {
+            const cards = document.querySelectorAll('.app-card');
+            cards.forEach(card => {
+                if (card.querySelector('.app-name').textContent.toLowerCase().includes(appKey)) {
+                    if (status === 'connected') {
+                        card.classList.add('connected');
+                        card.querySelector('.app-status').className = 'app-status status-connected';
+                        card.querySelector('.app-status').textContent = 'Connected & Protected';
+                    }
+                }
+            });
+        }
+
+        // Simulate attack for demo
+        async function simulateAttack() {
+            try {
+                const response = await fetch('/api/app-protection/simulate-attack', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showThreatPanel(data.attack);
+                }
+            } catch (error) {
+                console.error('Error simulating attack:', error);
+            }
+        }
+
+        // Check for real threats
+        async function checkThreats() {
+            try {
+                const suspiciousActivity = {
+                    ipChange: Math.random() > 0.7,
+                    deviceChange: Math.random() > 0.8,
+                    impossibleTravel: Math.random() > 0.9,
+                    rapidRequests: Math.floor(Math.random() * 20),
+                    botPattern: Math.random() > 0.8,
+                    suspiciousTime: new Date().getHours() >= 2 && new Date().getHours() <= 5
+                };
+                
+                const response = await fetch('/api/app-protection/detect-threat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, suspiciousActivity })
+                });
+                
+                const data = await response.json();
+                
+                if (data.threatDetected) {
+                    showThreatPanel({
+                        detected: true,
+                        origin: 'Suspicious Device',
+                        location: 'Unknown Location',
+                        riskScore: 'High',
+                        threatScore: data.threatScore
+                    });
+                    
+                    if (data.logoutResults) {
+                        showResults(data.logoutResults);
+                    }
+                } else {
+                    alert('✅ No threats detected - Your account is secure');
+                }
+            } catch (error) {
+                console.error('Error checking threats:', error);
+            }
+        }
+
+        // Show threat panel
+        function showThreatPanel(threat) {
+            const panel = document.getElementById('threatPanel');
+            const details = document.getElementById('threatDetails');
+            
+            details.innerHTML = `
+                <div class="threat-item">
+                    <div class="threat-label">Attack Origin:</div>
+                    <div class="threat-value">${threat.origin}</div>
+                </div>
+                <div class="threat-item">
+                    <div class="threat-label">Location:</div>
+                    <div class="threat-value">${threat.location}</div>
+                </div>
+                <div class="threat-item">
+                    <div class="threat-label">Risk Score:</div>
+                    <div class="threat-value">${threat.riskScore}</div>
+                </div>
+                <div class="threat-item">
+                    <div class="threat-label">Threat Score:</div>
+                    <div class="threat-value">${threat.threatScore}/100</div>
+                </div>
+            `;
+            
+            panel.classList.remove('hidden');
+            panel.classList.add('pulsing');
+            
+            // Play alert sound
+            playAlertSound();
+        }
+
+        // Execute forced logout
+        async function executeForceLogout() {
+            if (connectedApps.length === 0) {
+                alert('⚠️ No apps connected. Please connect some apps first.');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/app-protection/force-logout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResults(data.logoutResults);
+                    
+                    // Open logout URLs in new tabs (for demo)
+                    data.logoutResults.forEach(result => {
+                        if (result.logoutUrl) {
+                            window.open(result.logoutUrl, '_blank');
+                        }
+                    });
+                    
+                    alert('🛡️ PROTECTION EXECUTED! All apps have been secured.');
+                }
+            } catch (error) {
+                console.error('Error executing force logout:', error);
+                alert('❌ Failed to execute protection');
+            }
+        }
+
+        // Show results
+        function showResults(results) {
+            const panel = document.getElementById('resultsPanel');
+            const list = document.getElementById('resultsList');
+            
+            list.innerHTML = '';
+            
+            results.forEach(result => {
+                const item = document.createElement('div');
+                item.className = 'result-item';
+                item.innerHTML = `
+                    <div class="result-icon">${result.icon}</div>
+                    <div class="result-text">
+                        <strong>${result.app}</strong><br>
+                        ${result.message}
+                    </div>
+                    <div class="result-status status-${result.status}">${result.status.toUpperCase()}</div>
+                `;
+                list.appendChild(item);
+            });
+            
+            panel.classList.remove('hidden');
+        }
+
+        // Show protected apps
+        async function showProtectedApps() {
+            try {
+                const response = await fetch(`/api/app-protection/protected-apps/${userId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (data.apps.length === 0) {
+                        alert('No apps are currently protected. Connect some apps first.');
+                    } else {
+                        const appList = data.apps.map(app => `${app.icon} ${app.name}`).join('\n');
+                        alert(`Protected Apps (${data.count}):\n\n${appList}`);
+                    }
+                }
+            } catch (error) {
+                console.error('Error getting protected apps:', error);
+            }
+        }
+
+        // Play alert sound
+        function playAlertSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.2);
+            
+            // Repeat 3 times
+            setTimeout(() => {
+                const osc2 = audioContext.createOscillator();
+                const gain2 = audioContext.createGain();
+                osc2.connect(gain2);
+                gain2.connect(audioContext.destination);
+                osc2.frequency.setValueAtTime(800, audioContext.currentTime);
+                gain2.gain.setValueAtTime(0.3, audioContext.currentTime);
+                osc2.start();
+                osc2.stop(audioContext.currentTime + 0.2);
+            }, 300);
+            
+            setTimeout(() => {
+                const osc3 = audioContext.createOscillator();
+                const gain3 = audioContext.createGain();
+                osc3.connect(gain3);
+                gain3.connect(audioContext.destination);
+                osc3.frequency.setValueAtTime(800, audioContext.currentTime);
+                gain3.gain.setValueAtTime(0.3, audioContext.currentTime);
+                osc3.start();
+                osc3.stop(audioContext.currentTime + 0.2);
+            }, 600);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadApps();
+        });
+    </script>
+</body>
+</html>

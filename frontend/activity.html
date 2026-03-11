@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Logs - DDS</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span class="sidebar-logo-icon">🛡️</span>
+                <span class="sidebar-logo-text">DDS</span>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item">
+                    <a href="dashboard.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="apps.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📱</span>
+                        <span>Protected Apps</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="activity.html" class="sidebar-menu-link active">
+                        <span class="sidebar-menu-icon">📋</span>
+                        <span>Activity</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="sessions.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">🔐</span>
+                        <span>Sessions</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="profile.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">⚙️</span>
+                        <span>Settings</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="help.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">❓</span>
+                        <span>Help</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="btn-secondary btn-full" onclick="logout()">Logout</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h1 class="dashboard-title">Activity Logs</h1>
+                <p class="dashboard-subtitle">Complete history of your account activity</p>
+            </div>
+
+            <div class="activity-timeline">
+                <div id="activityList">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="scripts/config.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!isAuthenticated()) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            await loadActivity();
+        });
+
+        async function loadActivity() {
+            try {
+                const response = await fetch(API.USER.ACTIVITY + '?limit=100', {
+                    headers: {
+                        'Authorization': `Bearer ${getAuthToken()}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayActivity(data.activity);
+                }
+            } catch (error) {
+                console.error('Failed to load activity:', error);
+            }
+        }
+
+        function displayActivity(activities) {
+            const activityList = document.getElementById('activityList');
+            
+            if (activities.length === 0) {
+                activityList.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: 40px;">No activity found</p>';
+                return;
+            }
+            
+            activityList.innerHTML = activities.map(activity => {
+                const icon = getActivityIcon(activity.action);
+                const time = new Date(activity.timestamp).toLocaleString();
+                
+                return `
+                    <div class="timeline-item">
+                        <div class="timeline-icon" style="background: rgba(79, 70, 229, 0.1); color: var(--primary);">
+                            ${icon}
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">${formatActivityAction(activity.action)}</div>
+                            <div class="timeline-description">${JSON.stringify(activity.metadata)}</div>
+                            <div class="timeline-time">${time}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getActivityIcon(action) {
+            const icons = {
+                'session_created': '🔓',
+                'session_invalidated': '🔒',
+                'protected_apps_updated': '📱',
+                'emergency_logout': '🚨',
+                'account_unfrozen': '✅'
+            };
+            return icons[action] || '📋';
+        }
+
+        function formatActivityAction(action) {
+            return action.split('_').map(word => 
+                word.charAt(0).toUpperCase() + word.slice(1)
+            ).join(' ');
+        }
+
+        function logout() {
+            clearAuthToken();
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

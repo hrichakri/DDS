@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cross-Device Logout Test - DDS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .device-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .device-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .device-icon {
+            font-size: 32px;
+        }
+
+        .device-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .app-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .app-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .app-item.logged-out {
+            background: #fee;
+            border-color: #f88;
+            opacity: 0.6;
+        }
+
+        .app-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .app-icon {
+            font-size: 24px;
+        }
+
+        .app-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status.active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.logged-out {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-logout {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-logout:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        .btn-emergency {
+            background: #ff4444;
+            color: white;
+            font-size: 18px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .btn-emergency:hover {
+            background: #cc0000;
+            animation: none;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .info-box h3 {
+            color: #1976D2;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .info-box p {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .result {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result h3 {
+            color: #155724;
+            margin-bottom: 10px;
+        }
+
+        .result ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .result li {
+            padding: 8px 0;
+            color: #155724;
+        }
+
+        .result li::before {
+            content: "✓ ";
+            color: #28a745;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Cross-Device Logout Test</h1>
+        <p class="subtitle">Test करें कि एक device से logout करने पर सभी devices से logout होता है या नहीं</p>
+
+        <div class="info-box">
+            <h3>📱 How It Works</h3>
+            <p>
+                जब आप किसी एक device से logout करते हैं, तो DDS automatically सभी devices से उस app को logout कर देता है।
+                यह feature आपके account को पूरी तरह secure रखता है।
+            </p>
+        </div>
+
+        <!-- Device 1: Laptop -->
+        <div class="device-section">
+            <div class="device-header">
+                <span class="device-icon">💻</span>
+                <span class="device-name">Device 1: Laptop</span>
+            </div>
+            <div class="app-list">
+                <div class="app-item" id="laptop-gmail">
+                    <div class="app-info">
+                        <span class="app-icon">📧</span>
+                        <span class="app-name">Gmail</span>
+                    </div>
+                    <span class="status active">Active</span>
+                </div>
+                <div class="app-item" id="laptop-facebook">
+                    <div class="app-info">
+                        <span class="app-icon">📘</span>
+                        <span class="app-name">Facebook</span>
+                    </div>
+                    <span class="status active">Active</span>
+                </div>
+                <div class="app-item" id="laptop-instagram">
+                    <div class="app-info">
+                        <span class="app-icon">📸</span>
+                        <span class="app-name">Instagram</span>
+                    </div>
+                    <span class="status active">Active</span>
+                </div>
+            </div>
+            <button class="btn btn-logout" onclick="logoutFromDevice('laptop')">
+                🔓 Logout from Laptop
+            </button>
+        </div>
+
+        <!-- Device 2: Mobile -->
+        <div class="device-section">
+            <div class="device-header">
+                <span class="device-icon">📱</span>
+                <span class="device-name">Device 2: Mobile</span>
+            </div>
+            <div class="app-list">
+                <div class="app-item" id="mobile-gmail">
+                    <div class="app-info">
+                        <span class="app-icon">📧</span>
+                        <span class="app-name">Gmail</span>
+                    </div>
+                    <span class="status active">Active</span>
+                </div>
+                <div class="app-item" id="mobile-facebook">
+                    <div class="app-info">
+                        <span class="app-icon">📘</span>
+                        <span class="app-name">Facebook</span>
+                    </div>
+                    <span class="status active">Active</span>
+                </div>
+                <div class="app-item" id="mobile-instagram">
+                    <div class="app-info">
+                        <span class="app-icon">📸</span>
+                        <span class="app-name">Instagram</span>
+                    </div>
+                    <span class="status active">Active</span>
+                </div>
+            </div>
+            <button class="btn btn-logout" onclick="logoutFromDevice('mobile')">
+                🔓 Logout from Mobile
+            </button>
+        </div>
+
+        <!-- Device 3: Tablet -->
+        <div class="device-section">
+            <div class="device-header">
+                <span class="device-icon">📲</span>
+                <span class="device-name">Device 3: Tablet</span>
+            </div>
+            <div class="app-list">
+                <div class="app-item" id="tablet-gmail">
+                    <div class="app-info">
+                        <span class="app-icon">📧</span>
+                        <span class="app-name">Gmail</span>
+                    </div>
+                    <span class="status active">Active</span>
+                </div>
+                <div class="app-item" id="tablet-facebook">
+                    <div class="app-info">
+                        <span class="app-icon">📘</span>
+                        <span class="app-name">Facebook</span>
+                    </div>
+                    <span class="status active">Active</span>
+                </div>
+                <div class="app-item" id="tablet-instagram">
+                    <div class="app-info">
+                        <span class="app-icon">📸</span>
+                        <span class="app-name">Instagram</span>
+                    </div>
+                    <span class="status active">Active</span>
+                </div>
+            </div>
+            <button class="btn btn-logout" onclick="logoutFromDevice('tablet')">
+                🔓 Logout from Tablet
+            </button>
+        </div>
+
+        <button class="btn btn-emergency" onclick="emergencyLogout()">
+            🚨 EMERGENCY LOGOUT (All Devices)
+        </button>
+
+        <div class="result" id="result">
+            <h3>✅ Logout Successful!</h3>
+            <ul id="resultList"></ul>
+        </div>
+    </div>
+
+    <script>
+        const apps = ['gmail', 'facebook', 'instagram'];
+        const devices = ['laptop', 'mobile', 'tablet'];
+
+        function logoutFromDevice(device) {
+            // Simulate cross-device logout
+            const resultList = document.getElementById('resultList');
+            resultList.innerHTML = '';
+
+            apps.forEach(app => {
+                devices.forEach(dev => {
+                    const element = document.getElementById(`${dev}-${app}`);
+                    element.classList.add('logged-out');
+                    const status = element.querySelector('.status');
+                    status.textContent = 'Logged Out';
+                    status.classList.remove('active');
+                    status.classList.add('logged-out');
+                });
+
+                const li = document.createElement('li');
+                li.textContent = `${app.charAt(0).toUpperCase() + app.slice(1)} logged out from ALL devices`;
+                resultList.appendChild(li);
+            });
+
+            document.getElementById('result').classList.add('show');
+
+            // Play success sound
+            playSuccessSound();
+        }
+
+        function emergencyLogout() {
+            if (!confirm('⚠️ EMERGENCY LOGOUT\n\nThis will logout from ALL apps on ALL devices!\n\nAre you sure?')) {
+                return;
+            }
+
+            // Play alarm
+            playAlarmSound();
+
+            setTimeout(() => {
+                const resultList = document.getElementById('resultList');
+                resultList.innerHTML = '';
+
+                apps.forEach(app => {
+                    devices.forEach(dev => {
+                        const element = document.getElementById(`${dev}-${app}`);
+                        element.classList.add('logged-out');
+                        const status = element.querySelector('.status');
+                        status.textContent = 'Logged Out';
+                        status.classList.remove('active');
+                        status.classList.add('logged-out');
+                    });
+
+                    const li = document.createElement('li');
+                    li.textContent = `${app.charAt(0).toUpperCase() + app.slice(1)} - Emergency logout from ALL devices`;
+                    resultList.appendChild(li);
+                });
+
+                const li = document.createElement('li');
+                li.textContent = 'Account secured on all devices';
+                li.style.fontWeight = 'bold';
+                resultList.appendChild(li);
+
+                document.getElementById('result').classList.add('show');
+            }, 1000);
+        }
+
+        function playSuccessSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.2);
+        }
+
+        function playAlarmSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    
+                    oscillator.start();
+                    oscillator.stop(audioContext.currentTime + 0.2);
+                }, i * 300);
+            }
+        }
+
+        console.log('🔐 Cross-Device Logout Test Ready!');
+        console.log('📱 Test करें: किसी भी device से logout करें');
+        console.log('✅ Result: सभी devices से logout होगा');
+    </script>
+</body>
+</html>

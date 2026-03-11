@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help Center - DDS</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/landing.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        .chatbot-widget {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+        }
+        .chatbot-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4F46E5 0%, #8B5CF6 100%);
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(79, 70, 229, 0.4);
+            transition: transform 0.2s;
+        }
+        .chatbot-button:hover {
+            transform: scale(1.1);
+        }
+        .chatbot-window {
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+            width: 380px;
+            height: 500px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .chatbot-window.open {
+            display: flex;
+        }
+        .chatbot-header {
+            background: linear-gradient(135deg, #4F46E5 0%, #8B5CF6 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chatbot-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #F9FAFB;
+        }
+        .chat-message {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+        }
+        .chat-message.user {
+            flex-direction: row-reverse;
+        }
+        .chat-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .chat-message.bot .chat-avatar {
+            background: linear-gradient(135deg, #4F46E5 0%, #8B5CF6 100%);
+        }
+        .chat-message.user .chat-avatar {
+            background: #E5E7EB;
+        }
+        .chat-bubble {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            line-height: 1.5;
+        }
+        .chat-message.bot .chat-bubble {
+            background: white;
+            color: #111827;
+        }
+        .chat-message.user .chat-bubble {
+            background: linear-gradient(135deg, #4F46E5 0%, #8B5CF6 100%);
+            color: white;
+        }
+        .chatbot-input {
+            padding: 16px;
+            border-top: 1px solid #E5E7EB;
+            display: flex;
+            gap: 12px;
+        }
+        .chatbot-input input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            outline: none;
+        }
+        .chatbot-input button {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #4F46E5 0%, #8B5CF6 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .faq-item {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .faq-item:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+        .faq-question {
+            font-size: 18px;
+            font-weight: 600;
+            color: #111827;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .faq-answer {
+            color: #6B7280;
+            line-height: 1.6;
+            margin-top: 12px;
+            display: none;
+        }
+        .faq-item.active .faq-answer {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar glass-nav">
+        <div class="nav-container">
+            <div class="logo-section">
+                <div class="logo-icon">🛡️</div>
+                <div class="logo-content">
+                    <span class="logo-text">DDS</span>
+                    <span class="logo-tagline">DIGITAL DEFENSE SYSTEM</span>
+                </div>
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="about.html" class="nav-link">About</a>
+                <a href="help.html" class="nav-link">Help</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero-section" style="min-height: 50vh; padding-top: 120px;">
+        <div class="hero-bg">
+            <div class="gradient-orb orb-1"></div>
+            <div class="gradient-orb orb-2"></div>
+            <div class="grid-pattern"></div>
+        </div>
+        <div class="hero-content" style="text-align: center;">
+            <div class="hero-badge">
+                <span class="badge-icon">❓</span>
+                <span>Help Center</span>
+            </div>
+            <h1 class="hero-title" style="font-size: 48px;">
+                How Can We
+                <span class="gradient-text">Help You?</span>
+            </h1>
+            <p class="hero-description" style="max-width: 600px; margin: 0 auto;">
+                Find answers to common questions or chat with our AI assistant
+            </p>
+        </div>
+    </section>
+
+    <section style="padding: 80px 24px; max-width: 900px; margin: 0 auto;">
+        <h2 style="font-size: 32px; font-weight: 800; margin-bottom: 32px; text-align: center;">Frequently Asked Questions</h2>
+        
+        <div class="faq-item" onclick="toggleFAQ(this)">
+            <div class="faq-question">
+                What is DDS?
+                <span>▼</span>
+            </div>
+            <div class="faq-answer">
+                DDS (DIGITAL DEFENSE SYSTEM System) is an advanced fraud prevention platform that monitors your protected apps for suspicious activity and allows instant emergency logout from all apps with one click.
+            </div>
+        </div>
+
+        <div class="faq-item" onclick="toggleFAQ(this)">
+            <div class="faq-question">
+                How does fraud detection work?
+                <span>▼</span>
+            </div>
+            <div class="faq-answer">
+                Our AI analyzes new device logins, unusual locations, multiple failed OTP attempts, rapid login patterns, and suspicious IP addresses to detect potential fraud.
+            </div>
+        </div>
+
+        <div class="faq-item" onclick="toggleFAQ(this)">
+            <div class="faq-question">
+                What happens during emergency logout?
+                <span>▼</span>
+            </div>
+            <div class="faq-answer">
+                All active sessions terminate immediately, you're logged out from all protected apps, account is frozen, notifications sent via email/SMS, and all activity is logged.
+            </div>
+        </div>
+
+        <div class="faq-item" onclick="toggleFAQ(this)">
+            <div class="faq-question">
+                How do I unfreeze my account?
+                <span>▼</span>
+            </div>
+            <div class="faq-answer">
+                After emergency logout, you can unfreeze your account from the dashboard. Make sure you've secured all accounts and changed passwords before unfreezing.
+            </div>
+        </div>
+
+        <div class="faq-item" onclick="toggleFAQ(this)">
+            <div class="faq-question">
+                Which apps can DDS protect?
+                <span>▼</span>
+            </div>
+            <div class="faq-answer">
+                DDS protects Gmail, Facebook, Instagram, WhatsApp, Banking apps, UPI apps (Paytm, PhonePe), Telegram, Google Drive, LinkedIn, Amazon, and more.
+            </div>
+        </div>
+
+        <div class="faq-item" onclick="toggleFAQ(this)">
+            <div class="faq-question">
+                Is my data secure?
+                <span>▼</span>
+            </div>
+            <div class="faq-answer">
+                Yes. DDS uses military-grade encryption. We never store your app passwords, only monitor login patterns and metadata to detect suspicious activity.
+            </div>
+        </div>
+    </section>
+
+    <!-- Chatbot Widget -->
+    <div class="chatbot-widget">
+        <button class="chatbot-button" onclick="toggleChatbot()">💬</button>
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <div>
+                    <div style="font-weight: 700; font-size: 18px;">DDS AI Assistant</div>
+                    <div style="font-size: 12px; opacity: 0.9;">Always here to help</div>
+                </div>
+                <button onclick="toggleChatbot()" style="background: none; border: none; color: white; font-size: 24px; cursor: pointer;">×</button>
+            </div>
+            <div class="chatbot-messages" id="chatMessages">
+                <div class="chat-message bot">
+                    <div class="chat-avatar">🤖</div>
+                    <div class="chat-bubble">
+                        👋 Hello! I'm your DDS AI Assistant. I can help with dashboard, apps, security tips, and more. What do you need?
+                    </div>
+                </div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatInput" placeholder="Type your message..." onkeypress="if(event.key==='Enter') sendMessage()">
+                <button onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <footer style="background: #111827; color: white; padding: 60px 24px 24px;">
+        <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; margin-bottom: 40px;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                    <span style="font-size: 32px;">🛡️</span>
+                    <span style="font-size: 24px; font-weight: 800;">DDS</span>
+                </div>
+                <p style="color: #9CA3AF;">Protecting Digital Lives, One Click at a Time</p>
+            </div>
+            <div>
+                <h4 style="margin-bottom: 16px;">Product</h4>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <a href="index.html" style="color: #9CA3AF; text-decoration: none;">Features</a>
+                    <a href="about.html" style="color: #9CA3AF; text-decoration: none;">About</a>
+                </div>
+            </div>
+            <div>
+                <h4 style="margin-bottom: 16px;">Support</h4>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <a href="help.html" style="color: #9CA3AF; text-decoration: none;">Help</a>
+                    <a href="contact.html" style="color: #9CA3AF; text-decoration: none;">Contact</a>
+                </div>
+            </div>
+        </div>
+        <div style="border-top: 1px solid #374151; padding-top: 24px; text-align: center; color: #9CA3AF;">
+            <p>&copy; 2026 DIGITAL DEFENSE SYSTEM System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="scripts/config.js"></script>
+    <script>
+        let chatSessionId = null;
+
+        function toggleFAQ(element) {
+            element.classList.toggle('active');
+        }
+
+        function toggleChatbot() {
+            document.getElementById('chatbotWindow').classList.toggle('open');
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addMessage(message, 'user');
+            input.value = '';
+            
+            // Show typing indicator
+            const typingId = addMessage('Typing...', 'bot');
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/chatbot/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message, sessionId: chatSessionId })
+                });
+                
+                const data = await response.json();
+                
+                // Remove typing indicator
+                document.getElementById(typingId).remove();
+                
+                if (data.success) {
+                    chatSessionId = data.sessionId;
+                    addMessage(data.response, 'bot');
+                } else {
+                    addMessage('Sorry, I encountered an error. Please try again.', 'bot');
+                }
+            } catch (error) {
+                document.getElementById(typingId).remove();
+                addMessage('Sorry, I\'m having trouble connecting. Please try again.', 'bot');
+            }
+        }
+
+        function addMessage(text, type) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageId = 'msg-' + Date.now();
+            
+            const messageHTML = `
+                <div class="chat-message ${type}" id="${messageId}">
+                    <div class="chat-avatar">${type === 'bot' ? '🤖' : '👤'}</div>
+                    <div class="chat-bubble">${text}</div>
+                </div>
+            `;
+            
+            messagesDiv.insertAdjacentHTML('beforeend', messageHTML);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            
+            return messageId;
+        }
+    </script>
+</body>
+</html>

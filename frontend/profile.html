@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Settings - DDS</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span class="sidebar-logo-icon">🛡️</span>
+                <span class="sidebar-logo-text">DDS</span>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item">
+                    <a href="dashboard.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="apps.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📱</span>
+                        <span>Protected Apps</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="activity.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📋</span>
+                        <span>Activity</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="sessions.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">🔐</span>
+                        <span>Sessions</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="profile.html" class="sidebar-menu-link active">
+                        <span class="sidebar-menu-icon">⚙️</span>
+                        <span>Settings</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="fraud-demo.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">🎯</span>
+                        <span>Demo</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="help.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">❓</span>
+                        <span>Help</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="btn-secondary btn-full" onclick="logout()">Logout</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h1 class="dashboard-title">Profile Settings</h1>
+                <p class="dashboard-subtitle">Manage your account preferences</p>
+            </div>
+
+            <div class="card" style="margin-bottom: 24px;">
+                <h3 style="margin-bottom: 20px;">Account Information</h3>
+                <div class="form-group">
+                    <label>User ID</label>
+                    <input type="text" id="userId" disabled>
+                </div>
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="userName" disabled>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="userEmail" disabled>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="tel" id="userPhone" disabled>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 24px;">
+                <h3 style="margin-bottom: 20px;">Language Preference</h3>
+                <div class="form-group">
+                    <label>Select Language</label>
+                    <select id="languageSelect" onchange="changeLanguage()">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी (Hindi)</option>
+                        <option value="bn">বাংলা (Bengali)</option>
+                        <option value="ta">தமிழ் (Tamil)</option>
+                        <option value="te">తెలుగు (Telugu)</option>
+                        <option value="mr">मराठी (Marathi)</option>
+                        <option value="gu">ગુજરાતી (Gujarati)</option>
+                        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                        <option value="ml">മലയാളം (Malayalam)</option>
+                        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 20px; color: var(--danger);">Danger Zone</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 16px;">
+                    These actions are irreversible. Please be careful.
+                </p>
+                <button class="btn-danger" onclick="freezeAccount()">Freeze Account</button>
+            </div>
+        </main>
+    </div>
+
+    <script src="scripts/config.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!isAuthenticated()) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            await loadProfile();
+        });
+
+        async function loadProfile() {
+            try {
+                const response = await fetch(API.USER.PROFILE, {
+                    headers: {
+                        'Authorization': `Bearer ${getAuthToken()}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('userId').value = data.user.userId;
+                    document.getElementById('userName').value = data.user.name;
+                    document.getElementById('userEmail').value = data.user.email;
+                    document.getElementById('userPhone').value = data.user.phone;
+                    document.getElementById('languageSelect').value = data.user.language || 'en';
+                }
+            } catch (error) {
+                console.error('Failed to load profile:', error);
+            }
+        }
+
+        async function changeLanguage() {
+            const language = document.getElementById('languageSelect').value;
+            
+            try {
+                const response = await fetch(API.USER.LANGUAGE, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${getAuthToken()}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ language })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('Language updated successfully', 'success');
+                }
+            } catch (error) {
+                showAlert('Failed to update language', 'error');
+            }
+        }
+
+        async function freezeAccount() {
+            const confirmed = confirm('⚠️ WARNING\n\nThis will freeze your account and terminate all sessions.\n\nYou will need to contact support to unfreeze.\n\nAre you absolutely sure?');
+            
+            if (!confirmed) return;
+            
+            try {
+                const response = await fetch(API.USER.EMERGENCY_LOGOUT, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${getAuthToken()}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Account frozen successfully. You will be logged out.');
+                    logout();
+                }
+            } catch (error) {
+                showAlert('Failed to freeze account', 'error');
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            alertDiv.style.position = 'fixed';
+            alertDiv.style.top = '20px';
+            alertDiv.style.right = '20px';
+            alertDiv.style.zIndex = '0';
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        function logout() {
+            clearAuthToken();
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

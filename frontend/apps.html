@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protected Apps - DDS</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span class="sidebar-logo-icon">🛡️</span>
+                <span class="sidebar-logo-text">DDS</span>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item">
+                    <a href="dashboard.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="apps.html" class="sidebar-menu-link active">
+                        <span class="sidebar-menu-icon">📱</span>
+                        <span>Protected Apps</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="activity.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📋</span>
+                        <span>Activity</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="sessions.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">🔐</span>
+                        <span>Sessions</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="profile.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">⚙️</span>
+                        <span>Settings</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="help.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">❓</span>
+                        <span>Help</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="btn-secondary btn-full" onclick="logout()">Logout</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h1 class="dashboard-title">Select Apps to Protect</h1>
+                <p class="dashboard-subtitle">Choose which apps DDS should monitor and protect</p>
+            </div>
+
+            <div class="card" style="margin-bottom: 24px;">
+                <h3 style="margin-bottom: 16px;">Currently Protected: <span id="selectedCount">0</span> apps</h3>
+                <div class="apps-grid" id="appsGrid"></div>
+                <button class="btn-primary btn-full mt-3" onclick="saveProtectedApps()">Save Changes</button>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 16px;">How It Works</h3>
+                <div style="display: grid; gap: 16px;">
+                    <div style="display: flex; gap: 16px; align-items: start;">
+                        <div style="font-size: 32px;">1️⃣</div>
+                        <div>
+                            <h4 style="margin-bottom: 8px;">Select Your Apps</h4>
+                            <p style="color: var(--text-secondary);">Choose all the apps you want DDS to monitor for suspicious activity.</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 16px; align-items: start;">
+                        <div style="font-size: 32px;">2️⃣</div>
+                        <div>
+                            <h4 style="margin-bottom: 8px;">Continuous Monitoring</h4>
+                            <p style="color: var(--text-secondary);">DDS will track login attempts, device changes, and suspicious patterns.</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 16px; align-items: start;">
+                        <div style="font-size: 32px;">3️⃣</div>
+                        <div>
+                            <h4 style="margin-bottom: 8px;">Emergency Protection</h4>
+                            <p style="color: var(--text-secondary);">you can instantly logout from all selected apps with one click.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="scripts/config.js"></script>
+    <script src="scripts/protection.js"></script>
+    <script src="scripts/auth-check.js"></script>
+    <script src="scripts/apps-simple.js"></script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Active Sessions - DDS</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span class="sidebar-logo-icon">🛡️</span>
+                <span class="sidebar-logo-text">DDS</span>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item">
+                    <a href="dashboard.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="apps.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📱</span>
+                        <span>Protected Apps</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="activity.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📋</span>
+                        <span>Activity</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="sessions.html" class="sidebar-menu-link active">
+                        <span class="sidebar-menu-icon">🔐</span>
+                        <span>Sessions</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="profile.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">⚙️</span>
+                        <span>Settings</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="help.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">❓</span>
+                        <span>Help</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="btn-secondary btn-full" onclick="logout()">Logout</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h1 class="dashboard-title">Active Sessions</h1>
+                <p class="dashboard-subtitle">Manage devices connected to your account</p>
+            </div>
+
+            <div class="card" style="margin-bottom: 24px;">
+                <button class="btn-danger" onclick="terminateAllSessions()">Terminate All Sessions</button>
+            </div>
+
+            <div id="sessionsList"></div>
+        </main>
+    </div>
+
+    <script src="scripts/config.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!isAuthenticated()) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            await loadSessions();
+        });
+
+        async function loadSessions() {
+            try {
+                const response = await fetch(API.USER.SESSIONS, {
+                    headers: {
+                        'Authorization': `Bearer ${getAuthToken()}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displaySessions(data.sessions);
+                }
+            } catch (error) {
+                console.error('Failed to load sessions:', error);
+            }
+        }
+
+        function displaySessions(sessions) {
+            const sessionsList = document.getElementById('sessionsList');
+            
+            if (sessions.length === 0) {
+                sessionsList.innerHTML = '<div class="card"><p style="text-align: center; color: var(--text-secondary);">No active sessions</p></div>';
+                return;
+            }
+            
+            sessionsList.innerHTML = sessions.map(session => {
+                const createdDate = new Date(session.createdAt).toLocaleString();
+                const lastActivity = new Date(session.lastActivity).toLocaleString();
+                
+                return `
+                    <div class="card" style="margin-bottom: 16px;">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div style="flex: 1;">
+                                <h3 style="margin-bottom: 12px;">💻 ${session.device.substring(0, 60)}...</h3>
+                                <p style="color: var(--text-secondary); margin-bottom: 8px;">
+                                    <strong>Location:</strong> ${session.location}
+                                </p>
+                                <p style="color: var(--text-secondary); margin-bottom: 8px;">
+                                    <strong>IP:</strong> ${session.ip}
+                                </p>
+                                <p style="color: var(--text-secondary); margin-bottom: 8px;">
+                                    <strong>Created:</strong> ${createdDate}
+                                </p>
+                                <p style="color: var(--text-secondary);">
+                                    <strong>Last Activity:</strong> ${lastActivity}
+                                </p>
+                            </div>
+                            <button class="btn-danger" onclick="terminateSession('${session.sessionId}')">
+                                Terminate
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function terminateSession(sessionId) {
+            if (!confirm('Are you sure you want to terminate this session?')) return;
+            
+            try {
+                const response = await fetch(`${API.USER.SESSIONS}/${sessionId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${getAuthToken()}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('Session terminated', 'success');
+                    await loadSessions();
+                }
+            } catch (error) {
+                showAlert('Failed to terminate session', 'error');
+            }
+        }
+
+        async function terminateAllSessions() {
+            if (!confirm('⚠️ This will terminate ALL sessions and logout from all devices. Continue?')) return;
+            
+            try {
+                const response = await fetch(API.USER.EMERGENCY_LOGOUT, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${getAuthToken()}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('All sessions terminated. You will be logged out.');
+                    logout();
+                }
+            } catch (error) {
+                showAlert('Failed to terminate sessions', 'error');
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            alertDiv.style.position = 'fixed';
+            alertDiv.style.top = '20px';
+            alertDiv.style.right = '20px';
+            alertDiv.style.zIndex = '0';
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        function logout() {
+            clearAuthToken();
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

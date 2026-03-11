@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDS - Emergency Session Control</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #0a0a0a; color: #fff; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .section { background: #1a1a1a; padding: 20px; margin: 20px 0; border-radius: 10px; border: 1px solid #333; }
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin: 5px; font-weight: bold; }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .status-success { background: #1a3a1a; border: 1px solid #28a745; }
+        .status-error { background: #3a1a1a; border: 1px solid #dc3545; }
+        .app-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0; }
+        .app-card { background: #2a2a2a; padding: 15px; border-radius: 8px; text-align: center; border: 2px solid #333; }
+        .app-card.active { border-color: #28a745; }
+        .emergency-btn { background: #ff4444; color: white; font-size: 18px; padding: 15px 30px; }
+        .emergency-btn:hover { background: #ff6666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ DDS - Emergency Session Control</h1>
+        
+        <div class="section">
+            <h2>📱 Protected Apps</h2>
+            <div class="app-list" id="appList">
+                <div class="app-card">
+                    <h3>📧 Gmail</h3>
+                    <button class="btn btn-primary" onclick="openApp('gmail')">Open Session</button>
+                    <div class="status" id="gmail-status">Not Active</div>
+                </div>
+                <div class="app-card">
+                    <h3>📘 Facebook</h3>
+                    <button class="btn btn-primary" onclick="openApp('facebook')">Open Session</button>
+                    <div class="status" id="facebook-status">Not Active</div>
+                </div>
+                <div class="app-card">
+                    <h3>🏦 Banking</h3>
+                    <button class="btn btn-primary" onclick="openApp('banking')">Open Session</button>
+                    <div class="status" id="banking-status">Not Active</div>
+                </div>
+                <div class="app-card">
+                    <h3>💳 PayPal</h3>
+                    <button class="btn btn-primary" onclick="openApp('paypal')">Open Session</button>
+                    <div class="status" id="paypal-status">Not Active</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🚨 Emergency Control</h2>
+            <p>Click the button below to instantly revoke ALL app sessions across all devices:</p>
+            <br>
+            <button class="btn emergency-btn" onclick="emergencyLock()">
+                🚨 EMERGENCY LOCK - KILL ALL SESSIONS
+            </button>
+        </div>
+
+        <div class="section">
+            <h2>📊 Session Status</h2>
+            <button class="btn btn-success" onclick="checkAllSessions()">🔍 Check All Sessions</button>
+            <div id="sessionStatus"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '';
+        let mainToken = localStorage.getItem('token');
+        let appTokens = {};
+
+        async function openApp(appName) {
+            if (!mainToken) {
+                alert('Please login first');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/api/apps/open/${appName}`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${mainToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        device: navigator.userAgent.substring(0, 50)
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    appTokens[appName] = data.appToken;
+                    updateAppStatus(appName, 'Active', 'success');
+                    alert(`✅ ${appName} session opened`);
+                } else {
+                    alert(`❌ Failed to open ${appName}: ${data.message}`);
+                }
+
+            } catch (error) {
+                console.error('Open app error:', error);
+                alert(`❌ Error opening ${appName}`);
+            }
+        }
+
+        async function emergencyLock() {
+            if (!mainToken) {
+                alert('Please login first');
+                return;
+            }
+
+            const confirmed = confirm('🚨 EMERGENCY LOCK\n\nThis will KILL ALL app sessions across ALL devices.\n\nContinue?');
+            if (!confirmed) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/api/emergency/lock`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${mainToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    appTokens = {};
+                    
+                    ['gmail', 'facebook', 'banking', 'paypal'].forEach(app => {
+                        updateAppStatus(app, 'Session Killed', 'error');
+                    });
+
+                    alert(`🛡️ EMERGENCY LOCK COMPLETED\n\n${data.killedSessions} sessions killed\nAll apps secured`);
+                } else {
+                    alert(`❌ Emergency lock failed: ${data.message}`);
+                }
+
+            } catch (error) {
+                console.error('Emergency lock error:', error);
+                alert('❌ Emergency lock failed');
+            }
+        }
+
+        async function checkAllSessions() {
+            const statusDiv = document.getElementById('sessionStatus');
+            statusDiv.innerHTML = '<p>Checking sessions...</p>';
+
+            const results = [];
+
+            for (const [appName, token] of Object.entries(appTokens)) {
+                try {
+                    const response = await fetch(`${API_BASE}/api/session/check`, {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+
+                    const data = await response.json();
+
+                    if (response.status === 401) {
+                        results.push(`❌ ${appName}: ${data.reason}`);
+                        updateAppStatus(appName, 'Revoked', 'error');
+                        delete appTokens[appName];
+                    } else if (data.success) {
+                        results.push(`✅ ${appName}: Active`);
+                        updateAppStatus(appName, 'Active', 'success');
+                    }
+
+                } catch (error) {
+                    results.push(`❌ ${appName}: Check failed`);
+                }
+            }
+
+            statusDiv.innerHTML = `
+                <div class="status status-success">
+                    <h3>Session Check Results:</h3>
+                    ${results.map(r => `<p>${r}</p>`).join('')}
+                </div>
+            `;
+        }
+
+        function updateAppStatus(appName, status, type) {
+            const statusEl = document.getElementById(`${appName}-status`);
+            if (statusEl) {
+                statusEl.textContent = status;
+                statusEl.className = `status status-${type}`;
+                
+                const card = statusEl.closest('.app-card');
+                if (type === 'success') {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            }
+        }
+
+        setInterval(() => {
+            if (Object.keys(appTokens).length > 0) {
+                checkAllSessions();
+            }
+        }, 30000);
+
+        if (!mainToken) {
+            document.body.innerHTML = `
+                <div class="container">
+                    <div class="section">
+                        <h1>🔒 Please Login First</h1>
+                        <p>You need to login to DDS before using emergency session control.</p>
+                        <button class="btn btn-primary" onclick="window.location.href='index.html'">Go to Login</button>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

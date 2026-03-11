@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDS - DIGITAL DEFENSE SYSTEM System</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/landing.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="glass-nav">
+        <div class="nav-container">
+            <div class="logo-section">
+                <div class="logo-icon">🛡️</div>
+                <div class="logo-content">
+                    <div class="logo-text">DDS</div>
+                    <div class="logo-tagline">DIGITAL DEFENSE SYSTEM</div>
+                </div>
+            </div>
+            <div class="nav-menu">
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#scanner" class="nav-link">Scanner</a>
+                <a href="about.html" class="nav-link">About</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+                <button class="btn-nav-primary" onclick="showAuthModal('login')">
+                    <span>🔐</span>
+                    <span>Login</span>
+                </button>
+                <button class="btn-nav-secondary" onclick="showAuthModal('register')">Sign Up</button>
+            </div>
+            <div class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-bg">
+            <div class="gradient-orb orb-1"></div>
+            <div class="gradient-orb orb-2"></div>
+            <div class="gradient-orb orb-3"></div>
+            <div class="grid-pattern"></div>
+        </div>
+        
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="badge-icon">🔒</span>
+                <span>Trusted by worldwide</span>
+                <div class="badge-pulse"></div>
+            </div>
+            
+            <h1 class="hero-title">
+                Protect Your Digital Life with
+                <span class="gradient-text">Advanced Security</span>
+            </h1>
+            
+            <p class="hero-description">
+                DDS provides enterprise-grade fraud prevention with AI-powered threat detection, 
+                two-factor authentication, and real-time security monitoring for all your applications.
+            </p>
+            
+            <div class="hero-cta">
+                <button class="btn-hero-primary" onclick="showAuthModal('register')">
+                    <span>Get Started Free</span>
+                    <span class="btn-icon">→</span>
+                </button>
+                <button class="btn-hero-secondary" onclick="scrollToScanner()">
+                    <span class="btn-icon">🔍</span>
+                    <span>Test Website Security</span>
+                </button>
+            </div>
+            
+            <div class="hero-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">🛡️</div>
+                    <div class="stat-content">
+                        <div class="stat-number">99.9%</div>
+                        <div class="stat-label">Uptime</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-content">
+                        <div class="stat-number">10K+</div>
+                        <div class="stat-label">Protected Users</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⚡</div>
+                    <div class="stat-content">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label">Monitoring</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🚫</div>
+                    <div class="stat-content">
+                        <div class="stat-number">0</div>
+                        <div class="stat-label">Data Breaches</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features-section">
+        <div class="section-container">
+            <div class="section-header-center">
+                <div class="section-badge">🚀 Why Choose DDS?</div>
+                <h2 class="section-title">Comprehensive Security Features</h2>
+                <p class="section-description">
+                    Advanced protection designed to safeguard your digital identity and prevent fraud
+                </p>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card-modern">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon-bg"></div>
+                        <div class="feature-icon">🔐</div>
+                    </div>
+                    <h3 class="feature-title">Two-Factor Authentication</h3>
+                    <p class="feature-description">
+                        Advanced OTP + Password protection with email and SMS verification for maximum security.
+                    </p>
+                    <ul class="feature-list">
+                        <li>Email & SMS OTP verification</li>
+                        <li>Secure password encryption</li>
+                        <li>Multi-device support</li>
+                    </ul>
+                </div>
+                
+                <div class="feature-card-modern">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon-bg"></div>
+                        <div class="feature-icon">🤖</div>
+                    </div>
+                    <h3 class="feature-title">AI Fraud Detection</h3>
+                    <p class="feature-description">
+                        Machine learning algorithms detect suspicious activities and prevent fraud in real-time.
+                    </p>
+                    <ul class="feature-list">
+                        <li>Real-time threat analysis</li>
+                        <li>Behavioral pattern recognition</li>
+                        <li>Instant fraud alerts</li>
+                    </ul>
+                </div>
+                
+                <div class="feature-card-modern">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon-bg"></div>
+                        <div class="feature-icon">🚨</div>
+                    </div>
+                    <h3 class="feature-title">Emergency Logout</h3>
+                    <p class="feature-description">
+                        Instant panic button to logout from all devices and freeze your account immediately.
+                    </p>
+                    <ul class="feature-list">
+                        <li>One-click emergency logout</li>
+                        <li>Account freeze protection</li>
+                        <li>Instant security alerts</li>
+                    </ul>
+                </div>
+                
+                <div class="feature-card-modern">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon-bg"></div>
+                        <div class="feature-icon">📱</div>
+                    </div>
+                    <h3 class="feature-title">Multi-App Protection</h3>
+                    <p class="feature-description">
+                        Secure multiple applications with centralized security management and monitoring.
+                    </p>
+                    <ul class="feature-list">
+                        <li>Centralized app management</li>
+                        <li>Cross-platform security</li>
+                        <li>Unified dashboard</li>
+                    </ul>
+                </div>
+                
+                <div class="feature-card-modern">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon-bg"></div>
+                        <div class="feature-icon">📊</div>
+                    </div>
+                    <h3 class="feature-title">Real-time Monitoring</h3>
+                    <p class="feature-description">
+                        24/7 security monitoring with detailed activity logs and comprehensive analytics.
+                    </p>
+                    <ul class="feature-list">
+                        <li>Live activity monitoring</li>
+                        <li>Detailed security reports</li>
+                        <li>Custom alert settings</li>
+                    </ul>
+                </div>
+                
+                <div class="feature-card-modern">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon-bg"></div>
+                        <div class="feature-icon">🔒</div>
+                    </div>
+                    <h3 class="feature-title">Data Encryption</h3>
+                    <p class="feature-description">
+                        End-to-end encryption ensures your data remains private and secure at all times.
+                    </p>
+                    <ul class="feature-list">
+                        <li>AES-256 encryption</li>
+                        <li>Secure data transmission</li>
+                        <li>Zero-knowledge architecture</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Website Security Scanner -->
+    <section id="scanner" class="scanner-section">
+        <div class="section-container">
+            <div class="section-header-center">
+                <div class="section-badge">🔍 Free Security Tool</div>
+                <h2 class="section-title">Website Security Scanner</h2>
+                <p class="section-description">
+                    Check if a website is REAL or FAKE before sharing your personal information
+                </p>
+            </div>
+            
+            <div class="glass-card">
+                <div class="scanner-input-group">
+                    <div class="input-icon">🌐</div>
+                    <input type="url" id="scanUrl" class="scanner-input" placeholder="Enter website URL (e.g., https://example.com)">
+                    <button class="btn-scan" onclick="scanWebsite()">
+                        <span id="scanBtnText">🔍 Scan Website</span>
+                        <div id="scanLoader" class="scan-loader" style="display: none;"></div>
+                    </button>
+                </div>
+                
+                <div id="scanResults" class="scan-results" style="display: none;">
+                    <div class="scan-score-container">
+                        <div class="score-circle">
+                            <svg width="200" height="200">
+                                <circle cx="100" cy="100" r="90" fill="none" stroke="#e5e7eb" stroke-width="8"/>
+                                <circle id="scoreProgress" cx="100" cy="100" r="90" fill="none" stroke="var(--primary)" stroke-width="8" 
+                                        stroke-linecap="round" stroke-dasharray="565.48" stroke-dashoffset="565.48" 
+                                        transform="rotate(-90 100 100)"/>
+                            </svg>
+                            <div class="score-content">
+                                <div class="score-number" id="scoreNumber">0</div>
+                                <div class="score-label">Security Score</div>
+                            </div>
+                        </div>
+                        <div class="score-details">
+                            <div id="scoreStatus" class="score-status"></div>
+                            <div class="score-checks" id="scoreChecks"></div>
+                        </div>
+                    </div>
+                    <div id="scanRecommendations" class="scan-recommendations"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="how-it-works-section">
+        <div class="section-container">
+            <div class="section-header-center">
+                <div class="section-badge">⚡ Simple Process</div>
+                <h2 class="section-title">How DDS Works</h2>
+                <p class="section-description">
+                    Get started with enterprise-grade security in just 3 simple steps
+                </p>
+            </div>
+            
+            <div class="steps-container">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Sign Up & Verify</h3>
+                        <p>Create your account with email verification and set up two-factor authentication for maximum security.</p>
+                    </div>
+                </div>
+                
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Connect Your Apps</h3>
+                        <p>Add your applications to the DDS dashboard and configure security settings for each platform.</p>
+                    </div>
+                </div>
+                
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Stay Protected</h3>
+                        <p>Monitor your security dashboard, receive real-time alerts, and enjoy peace of mind with 24/7 protection.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="cta-content">
+            <h2>Ready to Secure Your Digital Life?</h2>
+            <p>Join thousands of users who trust DDS to protect their digital identity</p>
+            <button class="btn-cta" onclick="showAuthModal('register')">
+                <span>Get Started Now</span>
+                <span>🚀</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <div class="footer-logo">
+                    <div class="logo-icon">🛡️</div>
+                    <div class="logo-text">DDS</div>
+                </div>
+                <p>DIGITAL DEFENSE SYSTEM System provides enterprise-grade security solutions to protect your digital identity and prevent fraud.</p>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Product</h4>
+                <a href="#features">Features</a>
+                <a href="#scanner">Security Scanner</a>
+                <a href="help.html">Help Center</a>
+                <a href="about.html">About Us</a>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Company</h4>
+                <a href="about.html">About Us</a>
+                <a href="contact.html">Contact</a>
+                <a href="help.html">Support</a>
+                <a href="security-tips.html">Security Tips</a>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Legal</h4>
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="terms.html">Terms of Service</a>
+                <a href="recovery.html">Account Recovery</a>
+                <a href="admin.html">Admin Panel</a>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2026 DIGITAL DEFENSE SYSTEM System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content auth-modal">
+            <div class="modal-header">
+                <span class="close" onclick="closeAuthModal()">&times;</span>
+            </div>
+            <div id="authFormContainer" class="auth-form-container">
+                <!-- Dynamic content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Chatbot -->
+    <button class="chatbot-toggle" onclick="toggleChatbot()">
+        <div class="chatbot-icon">🤖</div>
+        <div class="chatbot-badge">AI</div>
+    </button>
+
+    <div id="chatbotWindow" class="chatbot-window" style="display: none;">
+        <div class="chatbot-header">
+            <div class="chatbot-header-content">
+                <div class="chatbot-avatar">🤖</div>
+                <div>
+                    <h3>DDS Assistant</h3>
+                    <p class="chatbot-status">Online • Ready to help</p>
+                </div>
+            </div>
+            <button class="chatbot-close" onclick="toggleChatbot()">×</button>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="chatbot-message bot-message">
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <p>Hi! I'm your DDS security assistant. How can I help you today?</p>
+                    <div class="quick-replies">
+                        <button onclick="sendQuickReply('How does DDS work?')">How does DDS work?</button>
+                        <button onclick="sendQuickReply('Is my data secure?')">Is my data secure?</button>
+                        <button onclick="sendQuickReply('Pricing information')">Pricing information</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatbotInput" placeholder="Type your message...">
+            <button onclick="sendMessage()">📤</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="scripts/config.js"></script>
+    <script src="scripts/protection.js"></script>
+    <script src="scripts/landing.js"></script>
+    <script src="scripts/chatbot.js"></script>
+    <script src="scripts/status-check.js"></script>
+</body>
+</html>

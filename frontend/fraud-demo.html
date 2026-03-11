@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Detection - DDS</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+    <style>
+        -container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        -section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        -header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        -icon {
+            font-size: 32px;
+        }
+        .-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .email-simulator {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 20px;
+        }
+        .email-input-panel {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .email-result-panel {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        .btn-analyze {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .btn-analyze:hover {
+            transform: translateY(-2px);
+        }
+        .btn-analyze:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .result-box {
+            display: none;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 16px;
+        }
+        .result-box.show {
+            display: block;
+        }
+        .result-safe {
+            background: #d1fae5;
+            border: 2px solid #10b981;
+        }
+        .result-fraud {
+            background: #fee2e2;
+            border: 2px solid #ef4444;
+        }
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .result-icon {
+            font-size: 48px;
+        }
+        .result-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .result-score {
+            font-size: 36px;
+            font-weight: 700;
+            margin: 16px 0;
+        }
+        .result-details {
+            background: white;
+            padding: 16px;
+            border-radius: 6px;
+            margin-top: 16px;
+        }
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+        }
+        .detail-value {
+            font-weight: 700;
+        }
+        .detail-value.safe {
+            color: #10b981;
+        }
+        .detail-value.danger {
+            color: #ef4444;
+        }
+        .detail-value.warning {
+            color: #f59e0b;
+        }
+        .threat-indicators {
+            margin-top: 16px;
+        }
+        .threat-tag {
+            display: inline-block;
+            padding: 6px 12px;
+            margin: 4px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .threat-tag.high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        .threat-tag.medium {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        .threat-tag.low {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+        .quick-tests {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .quick-test-btn {
+            padding: 12px;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .quick-test-btn:hover {
+            border-color: #667eea;
+            background: #f9fafb;
+        }
+        .analyzing {
+            text-align: center;
+            padding: 40px;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span class="sidebar-logo-icon">🛡️</span>
+                <span class="sidebar-logo-text">DDS</span>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item">
+                    <a href="dashboard.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="apps.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📱</span>
+                        <span>Protected Apps</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="activity.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">📋</span>
+                        <span>Activity</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="sessions.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">🔐</span>
+                        <span>Sessions</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="profile.html" class="sidebar-menu-link">
+                        <span class="sidebar-menu-icon">⚙️</span>
+                        <span>Settings</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="fraud-demo.html" class="sidebar-menu-link active">
+                        <span class="sidebar-menu-icon">🎯</span>
+                        <span>Fraud</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="btn-secondary btn-full" onclick="logout()">Logout</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="demo-container">
+                <div class="demo-section">
+                    <div class="demo-header">
+                        <div class="demo-icon">🎯</div>
+                        <div>
+                            <div class="demo-title">AI Fraud Detection</div>
+                            <p style="color: #666; margin-top: 4px;">Real-time email fraud analysis using AI algorithms</p>
+                        </div>
+                    </div>
+
+                    <div class="quick-tests">
+                        <button class="quick-test-btn" onclick="loadSafeEmail()">
+                            ✅ Safe Email Test
+                        </button>
+                        <button class="quick-test-btn" onclick="loadPhishingEmail()">
+                            🎣 Phishing Test
+                        </button>
+                        <button class="quick-test-btn" onclick="loadUrgentScam()">
+                            ⚠️ Urgent Scam Test
+                        </button>
+                        <button class="quick-test-btn" onclick="loadPrizeScam()">
+                            🎁 Prize Scam Test
+                        </button>
+                        <button class="quick-test-btn" onclick="loadBankFraud()">
+                            🏦 Bank Fraud Test
+                        </button>
+                    </div>
+
+                    <div class="email-simulator">
+                        <div class="email-input-panel">
+                            <h3 style="margin-bottom: 16px;">📧 Email Details</h3>
+                            
+                            <div class="form-group">
+                                <label>Sender Email</label>
+                                <input type="email" id="senderEmail" placeholder="sender@example.com">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Subject Line</label>
+                                <input type="text" id="emailSubject" placeholder="Email subject">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Email Content</label>
+                                <textarea id="emailContent" placeholder="Email message content..."></textarea>
+                            </div>
+
+                            <button class="btn-analyze" onclick="analyzeEmail()" id="analyzeBtn">
+                                🔍 Analyze for Fraud
+                            </button>
+                        </div>
+
+                        <div class="email-result-panel">
+                            <h3 style="margin-bottom: 16px;">📊 Analysis Results</h3>
+                            
+                            <div id="analyzingState" class="analyzing" style="display: none;">
+                                <div class="spinner"></div>
+                                <p>Analyzing email with AI...</p>
+                            </div>
+
+                            <div id="resultBox" class="result-box">
+                                <div class="result-header">
+                                    <div class="result-icon" id="resultIcon"></div>
+                                    <div>
+                                        <div class="result-title" id="resultTitle"></div>
+                                        <div class="result-score" id="resultScore"></div>
+                                    </div>
+                                </div>
+
+                                <div class="result-details">
+                                    <div class="detail-item">
+                                        <span class="detail-label">Sender Reputation</span>
+                                        <span class="detail-value" id="senderRep"></span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Content Analysis</span>
+                                        <span class="detail-value" id="contentAnalysis"></span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Urgency Level</span>
+                                        <span class="detail-value" id="urgencyLevel"></span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Link Safety</span>
+                                        <span class="detail-value" id="linkSafety"></span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Overall Risk</span>
+                                        <span class="detail-value" id="overallRisk"></span>
+                                    </div>
+                                </div>
+
+                                <div class="threat-indicators" id="threatIndicators"></div>
+                            </div>
+
+                            <div id="emptyState" style="text-align: center; padding: 60px 20px; color: #999;">
+                                <div style="font-size: 48px; margin-bottom: 16px;">📧</div>
+                                <p>Enter email details and click analyze</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="scripts/config.js"></script>
+    <script>
+        // Fraud detection keywords
+        const fraudKeywords = {
+            urgent: ['urgent', 'immediate', 'act now', 'limited time', 'expires', 'hurry'],
+            financial: ['bank', 'account', 'credit card', 'payment', 'verify', 'confirm', 'suspended'],
+            prize: ['won', 'winner', 'prize', 'lottery', 'claim', 'congratulations', 'free'],
+            threat: ['suspended', 'locked', 'blocked', 'unauthorized', 'security alert', 'verify now'],
+            phishing: ['click here', 'update now', 'confirm identity', 'reset password', 'unusual activity']
+        };
+
+        function analyzeEmail() {
+            const sender = document.getElementById('senderEmail').value;
+            const subject = document.getElementById('emailSubject').value;
+            const content = document.getElementById('emailContent').value;
+
+            if (!sender || !subject || !content) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            // Show analyzing state
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('resultBox').classList.remove('show');
+            document.getElementById('analyzingState').style.display = 'block';
+
+            // Simulate AI analysis
+            setTimeout(() => {
+                const result = performFraudAnalysis(sender, subject, content);
+                displayResults(result);
+            }, 2000);
+        }
+
+        function performFraudAnalysis(sender, subject, content) {
+            const text = (subject + ' ' + content).toLowerCase();
+            let riskScore = 0;
+            let threats = [];
+
+            // Sender analysis
+            const suspiciousDomains = ['gmail.com', 'yahoo.com', 'hotmail.com'];
+            const isSuspiciousDomain = suspiciousDomains.some(d => sender.includes(d));
+            const hasNumbers = /\d/.test(sender.split('@')[0]);
+            
+            let senderRisk = 0;
+            if (isSuspiciousDomain && hasNumbers) {
+                senderRisk = 40;
+                threats.push('Suspicious sender address');
+            } else if (isSuspiciousDomain) {
+                senderRisk = 20;
+            }
+
+            // Content analysis
+            let urgencyScore = 0;
+            fraudKeywords.urgent.forEach(word => {
+                if (text.includes(word)) {
+                    urgencyScore += 15;
+                    threats.push(`Urgency keyword: "${word}"`);
+                }
+            });
+
+            let financialScore = 0;
+            fraudKeywords.financial.forEach(word => {
+                if (text.includes(word)) {
+                    financialScore += 20;
+                    threats.push(`Financial keyword: "${word}"`);
+                }
+            });
+
+            let prizeScore = 0;
+            fraudKeywords.prize.forEach(word => {
+                if (text.includes(word)) {
+                    prizeScore += 25;
+                    threats.push(`Prize scam keyword: "${word}"`);
+                }
+            });
+
+            let threatScore = 0;
+            fraudKeywords.threat.forEach(word => {
+                if (text.includes(word)) {
+                    threatScore += 30;
+                    threats.push(`Threat keyword: "${word}"`);
+                }
+            });
+
+            let phishingScore = 0;
+            fraudKeywords.phishing.forEach(word => {
+                if (text.includes(word)) {
+                    phishingScore += 20;
+                    threats.push(`Phishing indicator: "${word}"`);
+                }
+            });
+
+            // Link detection
+            const hasLinks = /http|www\.|\.com|\.net|\.org/.test(text);
+            let linkScore = hasLinks ? 15 : 0;
+            if (hasLinks) threats.push('Contains external links');
+
+            // Calculate total risk
+            riskScore = Math.min(100, senderRisk + urgencyScore + financialScore + prizeScore + threatScore + phishingScore + linkScore);
+
+            return {
+                riskScore,
+                senderRisk,
+                urgencyScore: urgencyScore > 0 ? 'HIGH' : 'LOW',
+                contentRisk: (financialScore + prizeScore + threatScore + phishingScore) > 30 ? 'DANGEROUS' : 'SAFE',
+                linkRisk: hasLinks ? 'SUSPICIOUS' : 'SAFE',
+                threats: threats.slice(0, 5),
+                isFraud: riskScore > 50
+            };
+        }
+
+        function displayResults(result) {
+            document.getElementById('analyzingState').style.display = 'none';
+            
+            const resultBox = document.getElementById('resultBox');
+            resultBox.classList.add('show');
+            
+            if (result.isFraud) {
+                resultBox.className = 'result-box show result-fraud';
+                document.getElementById('resultIcon').textContent = '🚨';
+                document.getElementById('resultTitle').textContent = 'FRAUD DETECTED';
+                document.getElementById('resultTitle').style.color = '#dc2626';
+            } else {
+                resultBox.className = 'result-box show result-safe';
+                document.getElementById('resultIcon').textContent = '✅';
+                document.getElementById('resultTitle').textContent = 'EMAIL SAFE';
+                document.getElementById('resultTitle').style.color = '#059669';
+            }
+
+            document.getElementById('resultScore').textContent = `Risk Score: ${result.riskScore}/100`;
+            document.getElementById('resultScore').style.color = result.isFraud ? '#dc2626' : '#059669';
+
+            // Details
+            document.getElementById('senderRep').textContent = result.senderRisk > 20 ? 'SUSPICIOUS' : 'TRUSTED';
+            document.getElementById('senderRep').className = 'detail-value ' + (result.senderRisk > 20 ? 'danger' : 'safe');
+
+            document.getElementById('contentAnalysis').textContent = result.contentRisk;
+            document.getElementById('contentAnalysis').className = 'detail-value ' + (result.contentRisk === 'DANGEROUS' ? 'danger' : 'safe');
+
+            document.getElementById('urgencyLevel').textContent = result.urgencyScore;
+            document.getElementById('urgencyLevel').className = 'detail-value ' + (result.urgencyScore === 'HIGH' ? 'danger' : 'safe');
+
+            document.getElementById('linkSafety').textContent = result.linkRisk;
+            document.getElementById('linkSafety').className = 'detail-value ' + (result.linkRisk === 'SUSPICIOUS' ? 'warning' : 'safe');
+
+            document.getElementById('overallRisk').textContent = result.isFraud ? 'HIGH RISK' : 'LOW RISK';
+            document.getElementById('overallRisk').className = 'detail-value ' + (result.isFraud ? 'danger' : 'safe');
+
+            // Threats
+            const threatDiv = document.getElementById('threatIndicators');
+            if (result.threats.length > 0) {
+                threatDiv.innerHTML = '<strong style="display: block; margin-bottom: 8px;">Detected Threats:</strong>';
+                result.threats.forEach(threat => {
+                    const tag = document.createElement('span');
+                    tag.className = 'threat-tag high';
+                    tag.textContent = threat;
+                    threatDiv.appendChild(tag);
+                });
+            } else {
+                threatDiv.innerHTML = '<strong style="color: #10b981;">✓ No threats detected</strong>';
+            }
+        }
+
+        // Quick test functions
+        function loadSafeEmail() {
+            document.getElementById('senderEmail').value = 'support@company.com';
+            document.getElementById('emailSubject').value = 'Monthly Newsletter';
+            document.getElementById('emailContent').value = 'Hello! Here is your monthly update with the latest news and features from our platform. Thank you for being a valued customer.';
+        }
+
+        function loadPhishingEmail() {
+            document.getElementById('senderEmail').value = 'security123@gmail.com';
+            document.getElementById('emailSubject').value = 'Urgent: Verify Your Account Now';
+            document.getElementById('emailContent').value = 'Your account has been suspended due to unusual activity. Click here to verify your identity immediately or your account will be permanently locked.';
+        }
+
+        function loadUrgentScam() {
+            document.getElementById('senderEmail').value = 'alert9876@yahoo.com';
+            document.getElementById('emailSubject').value = 'URGENT: Immediate Action Required';
+            document.getElementById('emailContent').value = 'Your bank account will be blocked in 24 hours. Confirm your credit card details now to prevent suspension. Act immediately!';
+        }
+
+        function loadPrizeScam() {
+            document.getElementById('senderEmail').value = 'winner2026@hotmail.com';
+            document.getElementById('emailSubject').value = 'Congratulations! You Won $10,000';
+            document.getElementById('emailContent').value = 'You are the lucky winner of our lottery! Claim your prize now by clicking here. Limited time offer. Hurry!';
+        }
+
+        function loadBankFraud() {
+            document.getElementById('senderEmail').value = 'security-alert@gmail.com';
+            document.getElementById('emailSubject').value = 'Security Alert: Unauthorized Transaction';
+            document.getElementById('emailContent').value = 'We detected unauthorized activity on your bank account. Verify your payment details immediately to prevent account suspension. Click here to confirm your identity.';
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

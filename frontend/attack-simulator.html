@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Attack Simulator - DDS </title>
+    <link rel="stylesheet" href="styles/main.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+        .-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .-header h1 {
+            font-size: 48px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #FF6B6B 0%, #FFE66D 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        .-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .panel-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .attack-btn {
+            width: 100%;
+            padding: 20px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .attack-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .attack-brute {
+            background: linear-gradient(135deg, #FF6B6B 0%, #EE5A6F 100%);
+            color: white;
+        }
+        .attack-phishing {
+            background: linear-gradient(135deg, #FFA500 0%, #FF8C00 100%);
+            color: white;
+        }
+        .attack-session {
+            background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%);
+            color: white;
+        }
+        .attack-bot {
+            background: linear-gradient(135deg, #3498DB 0%, #2980B9 100%);
+            color: white;
+        }
+        .log-container {
+            background: #000;
+            border-radius: 12px;
+            padding: 20px;
+            height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .log-entry {
+            margin: 5px 0;
+            padding: 8px;
+            border-radius: 4px;
+            animation: slideIn 0.3s;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .log-attack { color: #FF6B6B; }
+        .log-detect { color: #FFE66D; }
+        .log-block { color: #4ECDC4; }
+        .log-success { color: #95E1D3; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+        .target-selector {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .target-selector select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        .defense-status {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .defense-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .defense-active {
+            background: #4ECDC4;
+            color: #000;
+        }
+        .defense-inactive {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="-container">
+        <div class="-header">
+            <h1>🎯 Live Attack Simulator</h1>
+            <p style="font-size: 18px; opacity: 0.8;">Hackathon  - Real-time Security Testing</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-label">Attacks Launched</div>
+                <div class="stat-value" id="attackCount">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Threats Detected</div>
+                <div class="stat-value" id="detectCount">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Attacks Blocked</div>
+                <div class="stat-value" id="blockCount">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Success Rate</div>
+                <div class="stat-value" id="successRate">100%</div>
+            </div>
+        </div>
+
+        <div class="-grid">
+            <div class="-panel">
+                <div class="panel-title">
+                    <span>⚔️</span>
+                    <span>Attack Control Panel</span>
+                </div>
+
+                <div class="target-selector">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Select Target User:</label>
+                    <select id="targetUser">
+                        <option value="">Loading users...</option>
+                    </select>
+                </div>
+
+                <button class="attack-btn attack-brute" onclick="launchAttack('brute-force')">
+                    <span>🔨 Brute Force Attack</span>
+                    <span>→</span>
+                </button>
+
+                <button class="attack-btn attack-phishing" onclick="launchAttack('phishing')">
+                    <span>🎣 Phishing Attempt</span>
+                    <span>→</span>
+                </button>
+
+                <button class="attack-btn attack-session" onclick="launchAttack('session-hijack')">
+                    <span>🔓 Session Hijacking</span>
+                    <span>→</span>
+                </button>
+
+                <button class="attack-btn attack-bot" onclick="launchAttack('bot-attack')">
+                    <span>🤖 Bot Attack</span>
+                    <span>→</span>
+                </button>
+
+                <div class="defense-status">
+                    <div class="defense-badge defense-active">🛡️ ML Detection: ON</div>
+                    <div class="defense-badge defense-active">🔐 MFA: ACTIVE</div>
+                    <div class="defense-badge defense-active">🔒 Encryption: ON</div>
+                    <div class="defense-badge defense-active">⚡ Real-time: ON</div>
+                </div>
+            </div>
+
+            <div class="-panel">
+                <div class="panel-title">
+                    <span>📊</span>
+                    <span>Live Security Log</span>
+                </div>
+                <div class="log-container" id="securityLog">
+                    <div class="log-entry log-success">🟢 System initialized - All defenses active</div>
+                    <div class="log-entry log-success">🟢 ML engine ready - Pattern detection enabled</div>
+                    <div class="log-entry log-success">🟢 Real-time monitoring active</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="-panel">
+            <div class="panel-title">
+                <span>🎬</span>
+                <span> Instructions</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 20px;">
+                <div style="background: rgba(255, 107, 107, 0.1); padding: 20px; border-radius: 12px;">
+                    <div style="font-size: 32px; margin-bottom: 10px;">1️⃣</div>
+                    <div style="font-weight: 600; margin-bottom: 8px;">Select Target</div>
+                    <div style="font-size: 14px; opacity: 0.8;">Choose a logged-in user from dropdown</div>
+                </div>
+                <div style="background: rgba(255, 165, 0, 0.1); padding: 20px; border-radius: 12px;">
+                    <div style="font-size: 32px; margin-bottom: 10px;">2️⃣</div>
+                    <div style="font-weight: 600; margin-bottom: 8px;">Launch Attack</div>
+                    <div style="font-size: 14px; opacity: 0.8;">Click any attack button to simulate</div>
+                </div>
+                <div style="background: rgba(78, 205, 196, 0.1); padding: 20px; border-radius: 12px;">
+                    <div style="font-size: 32px; margin-bottom: 10px;">3️⃣</div>
+                    <div style="font-weight: 600; margin-bottom: 8px;">Watch Detection</div>
+                    <div style="font-size: 14px; opacity: 0.8;">See AI detect and block in real-time</div>
+                </div>
+                <div style="background: rgba(149, 225, 211, 0.1); padding: 20px; border-radius: 12px;">
+                    <div style="font-size: 32px; margin-bottom: 10px;">4️⃣</div>
+                    <div style="font-weight: 600; margin-bottom: 8px;">Check Dashboard</div>
+                    <div style="font-size: 14px; opacity: 0.8;">User sees alert and can take action</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts/config.js"></script>
+    <script src="scripts/attack-simulator.js"></script>
+</body>
+</html>

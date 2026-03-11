@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Authority Network - DDS</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header h1 { color: #667eea; font-size: 28px; }
+        .header p { color: #666; margin-top: 5px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 20px; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .card h2 { color: #667eea; font-size: 20px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .station { padding: 15px; background: #f8f9fa; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #667eea; }
+        .station h3 { color: #333; font-size: 16px; margin-bottom: 5px; }
+        .station p { color: #666; font-size: 14px; margin: 3px 0; }
+        .alert { padding: 15px; background: #fff3cd; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #ff6b6b; }
+        .alert.high { background: #f8d7da; border-color: #dc3545; }
+        .alert.medium { background: #fff3cd; border-color: #ffc107; }
+        .alert.low { background: #d1ecf1; border-color: #17a2b8; }
+        .alert-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .alert-id { font-weight: bold; color: #333; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .badge.high { background: #dc3545; color: white; }
+        .badge.medium { background: #ffc107; color: #333; }
+        .badge.low { background: #17a2b8; color: white; }
+        .info-row { display: flex; justify-content: space-between; margin: 5px 0; font-size: 14px; }
+        .info-label { color: #666; }
+        .info-value { color: #333; font-weight: 500; }
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { background: #5568d3; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-danger:hover { background: #c82333; }
+        .empty { text-align: center; padding: 40px; color: #999; }
+        .map-placeholder { background: #e9ecef; height: 300px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #666; font-size: 18px; }
+        .stats { display: flex; gap: 15px; margin-bottom: 20px; }
+        .stat-box { flex: 1; background: white; padding: 20px; border-radius: 10px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .stat-number { font-size: 32px; font-weight: bold; color: #667eea; }
+        .stat-label { color: #666; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚨 Security Authority Network</h1>
+            <p>Real-time fraud monitoring and police alert system</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-number" id="totalAlerts">0</div>
+                <div class="stat-label">Total Alerts</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="activeThreats">0</div>
+                <div class="stat-label">Active Threats</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="stationsCount">7</div>
+                <div class="stat-label">Police Stations</div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h2>🚔 Cyber Crime Police Stations</h2>
+                <div id="stationsList"></div>
+            </div>
+
+            <div class="card">
+                <h2>⚠️ Recent Fraud Alerts</h2>
+                <div id="alertsList"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🗺️ Threat Map</h2>
+            <div class="map-placeholder">
+                📍 Interactive threat map visualization
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let token = localStorage.getItem('token');
+
+        async function loadPoliceStations() {
+            try {
+                const response = await fetch(`${API_URL}/fraud-trace/police-stations`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    const list = document.getElementById('stationsList');
+                    list.innerHTML = data.stations.map(station => `
+                        <div class="station">
+                            <h3>${station.name}</h3>
+                            <p>📍 ${station.city}</p>
+                            <p>📞 ${station.contact}</p>
+                            <p>🌐 ${station.lat.toFixed(4)}, ${station.lng.toFixed(4)}</p>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Failed to load stations:', error);
+            }
+        }
+
+        async function loadFraudAlerts() {
+            try {
+                const response = await fetch(`${API_URL}/fraud-trace/alerts`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('totalAlerts').textContent = data.alerts.length;
+                    document.getElementById('activeThreats').textContent = 
+                        data.alerts.filter(a => a.status === 'PENDING').length;
+
+                    const list = document.getElementById('alertsList');
+                    if (data.alerts.length === 0) {
+                        list.innerHTML = '<div class="empty">No fraud alerts detected</div>';
+                    } else {
+                        list.innerHTML = data.alerts.slice(-5).reverse().map(alert => {
+                            const severity = alert.threat.riskScore >= 80 ? 'high' : 
+                                           alert.threat.riskScore >= 50 ? 'medium' : 'low';
+                            return `
+                                <div class="alert ${severity}">
+                                    <div class="alert-header">
+                                        <span class="alert-id">${alert.alertId}</span>
+                                        <span class="badge ${severity}">${severity.toUpperCase()}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">IP:</span>
+                                        <span class="info-value">${alert.attacker.ip}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Location:</span>
+                                        <span class="info-value">${alert.attacker.location.city}, ${alert.attacker.location.region}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Risk Score:</span>
+                                        <span class="info-value">${alert.threat.riskScore}/100</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Nearest Station:</span>
+                                        <span class="info-value">${alert.policeStation.name} (${alert.policeStation.distance}km)</span>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load alerts:', error);
+                document.getElementById('alertsList').innerHTML = 
+                    '<div class="empty">Failed to load alerts</div>';
+            }
+        }
+
+        // Load data on page load
+        if (token) {
+            loadPoliceStations();
+            loadFraudAlerts();
+            
+            // Refresh alerts every 30 seconds
+            setInterval(loadFraudAlerts, 30000);
+        } else {
+            alert('Please login first');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

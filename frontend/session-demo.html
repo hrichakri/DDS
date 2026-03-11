@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDS - Session Management Demo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0a0a0a; color: #fff; padding: 20px; }
+        
+        .container { max-width: 1000px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { color: #00ff88; font-size: 2.5rem; margin-bottom: 10px; }
+        
+        .section { background: #1a1a1a; border-radius: 15px; padding: 25px; margin-bottom: 20px; border: 1px solid #333; }
+        .section-title { color: #00ff88; font-size: 1.5rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        
+        .btn { padding: 12px 25px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: all 0.3s; margin: 5px; }
+        .btn-danger { background: #ff4444; color: #fff; }
+        .btn-primary { background: #00ff88; color: #000; }
+        .btn-warning { background: #ffaa00; color: #000; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        
+        .status { padding: 15px; border-radius: 10px; margin: 10px 0; }
+        .status-success { background: #1a3a1a; border: 1px solid #00ff88; }
+        .status-error { background: #3a1a1a; border: 1px solid #ff4444; }
+        .status-warning { background: #3a3a1a; border: 1px solid #ffaa00; }
+        
+        .sessions-list { margin-top: 20px; }
+        .session-item { background: #2a2a2a; padding: 15px; border-radius: 8px; margin: 10px 0; display: flex; justify-content: space-between; align-items: center; }
+        .session-info { flex: 1; }
+        .session-actions { display: flex; gap: 10px; }
+        
+        .panic-section { background: #3a1a1a; border: 2px solid #ff4444; }
+        .panic-btn { background: #ff4444; color: #fff; font-size: 1.2rem; padding: 15px 30px; }
+        .panic-btn:hover { background: #ff6666; }
+        
+        .demo-info { background: #1a2a3a; border: 1px solid #4488ff; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+        .demo-info h3 { color: #4488ff; margin-bottom: 10px; }
+        
+        .code-block { background: #0a0a0a; border: 1px solid #333; border-radius: 5px; padding: 15px; margin: 10px 0; font-family: 'Courier New', monospace; font-size: 0.9rem; overflow-x: auto; }
+        
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+        .pulsing { animation: pulse 1s infinite; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ DDS - Session Management Demo</h1>
+            <p>Real Server-Side Session Revocation System</p>
+        </div>
+
+        <div class="demo-info">
+            <h3>📋 How to Test:</h3>
+            <ol>
+                <li>Login to your DDS account first</li>
+                <li>Open multiple browser tabs/windows</li>
+                <li>Click "PANIC LOGOUT" to revoke all sessions</li>
+                <li>Watch all tabs automatically logout</li>
+            </ol>
+        </div>
+
+        <!-- Session Status -->
+        <div class="section">
+            <div class="section-title">
+                <span>📊</span>
+                <span>Session Status</span>
+            </div>
+            
+            <div id="sessionStatus" class="status status-warning">
+                <strong>Checking session...</strong>
+            </div>
+            
+            <button class="btn btn-primary" onclick="checkSessionHealth()">🔍 Check Session Health</button>
+            <button class="btn btn-primary" onclick="loadActiveSessions()">📱 Load Active Sessions</button>
+        </div>
+
+        <!-- Active Sessions -->
+        <div class="section">
+            <div class="section-title">
+                <span>📱</span>
+                <span>Active Sessions</span>
+            </div>
+            
+            <div id="sessionsList" class="sessions-list">
+                <p>Click "Load Active Sessions" to see your sessions</p>
+            </div>
+        </div>
+
+        <!-- PANIC Button -->
+        <div class="section panic-section">
+            <div class="section-title">
+                <span>🚨</span>
+                <span>Emergency Session Control</span>
+            </div>
+            
+            <p style="margin-bottom: 20px;">
+                <strong>PANIC LOGOUT:</strong> Immediately revoke ALL active sessions from every device and browser.
+                This will force logout from all locations instantly.
+            </p>
+            
+            <button class="btn panic-btn" onclick="executePanicLogout()">
+                🚨 PANIC LOGOUT - REVOKE ALL SESSIONS
+            </button>
+        </div>
+
+        <!-- API Testing -->
+        <div class="section">
+            <div class="section-title">
+                <span>🧪</span>
+                <span>API Testing</span>
+            </div>
+            
+            <div class="code-block">
+                <strong>JavaScript Console Commands:</strong><br>
+                <code>panicLogout()</code> - Execute panic logout<br>
+                <code>getActiveSessions()</code> - Get active sessions<br>
+                <code>revokeSession('sessionId')</code> - Revoke specific session<br>
+                <code>SessionManager.checkSessionHealth()</code> - Check session health
+            </div>
+            
+            <button class="btn btn-warning" onclick="testAPI()">🧪 Test API Functions</button>
+        </div>
+
+        <!-- System Stats -->
+        <div class="section">
+            <div class="section-title">
+                <span>📈</span>
+                <span>System Statistics</span>
+            </div>
+            
+            <div id="systemStats">
+                <button class="btn btn-primary" onclick="loadSystemStats()">📊 Load System Stats</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/sessionManager.js"></script>
+    <script>
+        // Check session status on load
+        document.addEventListener('DOMContentLoaded', () => {
+            checkSessionHealth();
+        });
+
+        // Check session health
+        async function checkSessionHealth() {
+            const statusDiv = document.getElementById('sessionStatus');
+            
+            if (!SessionManager.isLoggedIn()) {
+                statusDiv.className = 'status status-error';
+                statusDiv.innerHTML = '<strong>❌ Not logged in</strong><br>Please login first to test session management.';
+                return;
+            }
+
+            statusDiv.className = 'status status-warning pulsing';
+            statusDiv.innerHTML = '<strong>🔍 Checking session...</strong>';
+
+            try {
+                const response = await SessionManager.apiRequest('/api/security/health');
+                
+                if (response && response.ok) {
+                    const data = await response.json();
+                    statusDiv.className = 'status status-success';
+                    statusDiv.innerHTML = `
+                        <strong>✅ Session Active</strong><br>
+                        User ID: ${data.userId}<br>
+                        Session ID: ${data.sessionId}<br>
+                        Last Check: ${new Date(data.timestamp).toLocaleString()}
+                    `;
+                } else {
+                    statusDiv.className = 'status status-error';
+                    statusDiv.innerHTML = '<strong>❌ Session Invalid</strong><br>Please login again.';
+                }
+            } catch (error) {
+                statusDiv.className = 'status status-error';
+                statusDiv.innerHTML = '<strong>❌ Health Check Failed</strong><br>' + error.message;
+            }
+        }
+
+        // Load active sessions
+        async function loadActiveSessions() {
+            const listDiv = document.getElementById('sessionsList');
+            
+            if (!SessionManager.isLoggedIn()) {
+                listDiv.innerHTML = '<p class="status status-error">Please login first</p>';
+                return;
+            }
+
+            listDiv.innerHTML = '<p>Loading sessions...</p>';
+
+            try {
+                const sessions = await getActiveSessions();
+                
+                if (sessions.length === 0) {
+                    listDiv.innerHTML = '<p>No active sessions found</p>';
+                    return;
+                }
+
+                listDiv.innerHTML = sessions.map(session => `
+                    <div class="session-item">
+                        <div class="session-info">
+                            <strong>${session.isCurrent ? '🟢 Current Session' : '📱 Other Session'}</strong><br>
+                            <small>
+                                Created: ${new Date(session.createdAt).toLocaleString()}<br>
+                                Last Access: ${new Date(session.lastAccess).toLocaleString()}
+                            </small>
+                        </div>
+                        <div class="session-actions">
+                            ${!session.isCurrent ? `<button class="btn btn-danger" onclick="revokeSpecificSession('${session.sessionId}')">❌ Revoke</button>` : '<span>Current</span>'}
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                listDiv.innerHTML = '<p class="status status-error">Failed to load sessions: ' + error.message + '</p>';
+            }
+        }
+
+        // Execute panic logout
+        async function executePanicLogout() {
+            if (!SessionManager.isLoggedIn()) {
+                alert('Please login first');
+                return;
+            }
+
+            await panicLogout();
+        }
+
+        // Revoke specific session
+        async function revokeSpecificSession(sessionId) {
+            const success = await revokeSession(sessionId);
+            
+            if (success) {
+                alert('✅ Session revoked successfully');
+                loadActiveSessions(); // Refresh list
+            } else {
+                alert('❌ Failed to revoke session');
+            }
+        }
+
+        // Test API functions
+        async function testAPI() {
+            console.log('🧪 Testing API functions...');
+            
+            console.log('1. Checking session health...');
+            await SessionManager.checkSessionHealth();
+            
+            console.log('2. Getting active sessions...');
+            const sessions = await getActiveSessions();
+            console.log('Active sessions:', sessions);
+            
+            console.log('3. Session manager status:');
+            console.log('- Logged in:', SessionManager.isLoggedIn());
+            console.log('- Token:', SessionManager.getToken() ? 'Present' : 'Missing');
+            
+            alert('✅ API test completed. Check browser console for results.');
+        }
+
+        // Load system stats
+        async function loadSystemStats() {
+            const statsDiv = document.getElementById('systemStats');
+            
+            if (!SessionManager.isLoggedIn()) {
+                statsDiv.innerHTML = '<p class="status status-error">Please login first</p>';
+                return;
+            }
+
+            statsDiv.innerHTML = '<p>Loading stats...</p>';
+
+            try {
+                const response = await SessionManager.apiRequest('/api/security/stats');
+                
+                if (response && response.ok) {
+                    const data = await response.json();
+                    const stats = data.stats;
+                    
+                    statsDiv.innerHTML = `
+                        <div class="status status-success">
+                            <strong>📊 System Statistics</strong><br>
+                            Active Sessions: ${stats.activeSessions}<br>
+                            Active Users: ${stats.activeUsers}<br>
+                            Revoked Tokens: ${stats.revokedTokens}<br>
+                            Last Updated: ${new Date(stats.timestamp).toLocaleString()}
+                        </div>
+                    `;
+                } else {
+                    statsDiv.innerHTML = '<p class="status status-error">Failed to load stats</p>';
+                }
+            } catch (error) {
+                statsDiv.innerHTML = '<p class="status status-error">Stats error: ' + error.message + '</p>';
+            }
+        }
+
+        // Auto-refresh session status every 30 seconds
+        setInterval(() => {
+            if (SessionManager.isLoggedIn()) {
+                checkSessionHealth();
+            }
+        }, 30000);
+    </script>
+</body>
+</html>
